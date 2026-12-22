@@ -1231,7 +1231,7 @@ SUBROUTINE rk_scalar_tend ( scs, sce, config_flags,          &
    REAL, DIMENSION(ims:ime, kms:kme, jms:jme  ), INTENT(INOUT) :: advect_tend
    REAL, DIMENSION(ims:ime, kms:kme, jms:jme  ), INTENT(  OUT) :: h_tendency, z_tendency
 
-   REAL, DIMENSION(ims:ime, kms:kme, jms:jme  ), INTENT(OUT  ) :: RQVFTEN
+   REAL, DIMENSION(ims:ime, kms:kme, jms:jme  ), INTENT(INOUT) :: RQVFTEN
 
    REAL, DIMENSION(ims:ime, kms:kme, jms:jme  ), INTENT(IN   ) ::     ru,     &
                                                                       rv,     &
@@ -1453,11 +1453,8 @@ SUBROUTINE rk_scalar_tend ( scs, sce, config_flags,          &
                                
      ENDIF
     
-     IF((config_flags%cu_physics == GDSCHEME .OR. config_flags%cu_physics == G3SCHEME .OR. &
-         config_flags%cu_physics == GFLSCHEME .OR.    &
-         config_flags%cu_physics == KFETASCHEME .OR. config_flags%cu_physics == MSKFSCHEME .OR. &
-         config_flags%cu_physics == TIEDTKESCHEME .OR. config_flags%cu_physics == NTIEDTKESCHEME  ) &      ! Tiedtke
-                     .and. moist_step .and. ( im == P_QV) ) THEN
+     ! The moisture budget also needs the vapor flux divergence with explicit convection.
+     IF (moist_step .AND. im == P_QV) THEN
 
         CALL set_tend( RQVFTEN, advect_tend, msfty,    &
                        ids, ide, jds, jde, kds, kde,   &

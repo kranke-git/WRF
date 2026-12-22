@@ -5284,27 +5284,16 @@ END SUBROUTINE phy_prep
 
     ENDIF
 
-!  decouple advective forcing required by a few CPS schemes
-
-   IF(( config_flags%cu_physics == GDSCHEME )      .OR. &
-      ( config_flags%cu_physics == GFLSCHEME )     .OR. &
-      ( config_flags%cu_physics == G3SCHEME )      .OR. &
-      ( config_flags%cu_physics == KFETASCHEME )   .OR. &
-      ( config_flags%cu_physics == MSKFSCHEME )    .OR. &
-      ( config_flags%cu_physics == TIEDTKESCHEME ) .OR. &
-      ( config_flags%cu_physics == NTIEDTKESCHEME )) THEN
-
-      IF (P_QV .ge. PARAM_FIRST_SCALAR)THEN
-         DO J=j_start,j_end
-         DO K=k_start,k_end
-            DO I=i_start,i_end
-               RQVFTEN(I,K,J)=RQVFTEN(I,K,J)/(c1(k)*MUT(I,J)+c2(k))
-            ENDDO
-         ENDDO
-         ENDDO
-      ENDIF
-
-   END IF
+!  Convert vapor flux divergence to a tendency per unit dry mass for diagnostics and physics.
+   IF (P_QV .ge. PARAM_FIRST_SCALAR) THEN
+      DO J=j_start,j_end
+      DO K=k_start,k_end
+      DO I=i_start,i_end
+         RQVFTEN(I,K,J)=RQVFTEN(I,K,J)/(c1(k)*MUT(I,J)+c2(k))
+      ENDDO
+      ENDDO
+      ENDDO
+   ENDIF
 
    IF(( config_flags%cu_physics == GDSCHEME ) .OR.    &
       ( config_flags%cu_physics == GFLSCHEME ) .OR.   &
@@ -5802,7 +5791,7 @@ SUBROUTINE set_tend ( field, field_adv_tend, msf,       &
                                ims, ime, jms, jme, kms, kme, &
                                its, ite, jts, jte, kts, kte
 
-   REAL , DIMENSION( ims:ime , kms:kme , jms:jme ) , INTENT(OUT) :: field
+   REAL , DIMENSION( ims:ime , kms:kme , jms:jme ) , INTENT(INOUT) :: field
 
    REAL , DIMENSION( ims:ime , kms:kme , jms:jme ) , INTENT(IN)  :: field_adv_tend
 
