@@ -228,7 +228,7 @@ state   real    at_tend_acst    ikj     dyn_em          1               -       
 state   real    at_tend_r       ikj     dyn_em          1               -               h "AT_TEND_R"         "Accumulated t_tend from acoustic time step" ""
 
 # Moisture analysis
-state   real    arq_tend_adv    ikj     dyn_em          1               -               h "ARQ_TEND_ADV"      "Accumulated RQVFTEN from acoustic time step" ""
+state   real    arq_tend_adv    ikj     dyn_em          1               -               h "ARQ_TEND_ADV"      "Time-integrated water vapor advective flux divergence per unit dry mass" "kg kg-1"
 
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------
 #                                               
