@@ -2968,6 +2968,18 @@
 !-----------------------------------------------------------------------
       DO i = 1, model_config_rec % max_dom
         IF ( .NOT. model_config_rec % grid_allowed(i) ) CYCLE
+         IF (model_config_rec%fixed_solar_coszen(i) /= -1.) THEN
+            IF (model_config_rec%fixed_solar_coszen(i) < 0. .OR. model_config_rec%fixed_solar_coszen(i) > 1. .OR. &
+                model_config_rec%fixed_solar_beam(i) <= 0.) THEN
+               CALL wrf_debug(0, 'Fixed sunlight requires cosine in [0,1] and positive beam irradiance')
+               count_fatal_error = count_fatal_error + 1
+            ENDIF
+            IF (model_config_rec%ra_sw_physics(i) /= RRTMG_SWSCHEME .OR. model_config_rec%swint_opt /= 0 .OR. &
+                model_config_rec%ra_sw_eclipse /= 0) THEN
+               CALL wrf_debug(0, 'Fixed sunlight requires ra_sw_physics=4, swint_opt=0, ra_sw_eclipse=0')
+               count_fatal_error = count_fatal_error + 1
+            ENDIF
+         ENDIF
          IF ( model_config_rec%ra_sw_eclipse == 1 ) THEN
           IF ( ( model_config_rec%ra_sw_physics(i) .EQ. RRTMG_SWSCHEME      ) .OR. &
                ( model_config_rec%ra_sw_physics(i) .EQ. SWRADSCHEME         ) .OR. &

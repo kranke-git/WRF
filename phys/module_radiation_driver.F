@@ -23,6 +23,7 @@ CONTAINS
               ,NCFRCV ,NCFRST ,NPHS                                       &
               ,O3INPUT, O3RAD                                             &
               ,AER_OPT, aerod                                             &
+              ,fixed_solar_coszen, fixed_solar_beam                        &
               ,swint_opt                                                  &
               ,solar_opt                                                  &
               ,P8W    ,P ,PI                                              &
@@ -501,6 +502,7 @@ CONTAINS
    INTEGER, INTENT(IN)            :: ghg_input
    INTEGER, INTENT(IN)            :: o3input, aer_opt
    INTEGER, INTENT(IN)            :: id
+   real, intent(in)               :: fixed_solar_coszen, fixed_solar_beam
    integer, intent(in)            :: swint_opt
    integer, intent(in), OPTIONAL  :: solar_opt
    integer                        :: solar_opt_local
@@ -1188,6 +1190,8 @@ CONTAINS
          CALL radconst(XTIME,DECLIN,SOLCON,JULIAN,               &
                        DEGRAD,DPD                                )
 
+         IF (fixed_solar_coszen >= 0.) SOLCON = fixed_solar_beam
+
 ! amontornes-bcodina 2015/09 solar eclipses
 !    Solar eclipse prediction based on the Bessel's method
 !    outputs: obscur, mask, elat_track, elon_track
@@ -1206,6 +1210,8 @@ CONTAINS
          call calc_coszen(ims,ime,jms,jme,its,ite,jts,jte,  &
                           julian,xtime+radt*0.5,gmt, &
                           declin,degrad,xlong,xlat,coszen,hrang)
+
+         IF (fixed_solar_coszen >= 0.) coszen(its:ite,jts:jte) = fixed_solar_coszen
 
        ! backup the incoming hydrometeors
 

@@ -636,6 +636,8 @@ use_rap_aero_icbc                   = .false.   ! Set to .true. to ingest real-t
 
  ra_call_offset                      radiation call offset
                                      = 0   ! (=0, no offset; =-1, old offset)
+ fixed_solar_coszen (max_dom) = -1.  ! -1 uses astronomical geometry; 0..1 fixes RRTMG solar zenith cosine
+ fixed_solar_beam (max_dom) = 1360.  ! W/m2 normal to the beam with fixed geometry; TOA horizontal flux is beam * cosine
  swint_opt                                  Interpolation of short-wave radiation based on the updated solar zenith angle 
                                             between SW call
                                      = 0,  ! no interpolation
