@@ -121,7 +121,7 @@ CONTAINS
     REAL    ,DIMENSION(ims:ime,kms:kme,jms:jme), INTENT(INOUT) :: tke_tend
 
     REAL , DIMENSION( ims:ime , kms:kme, jms:jme  ) ,                   & !kranke
-                                        INTENT(OUT  ) :: ru_tend_hdiff, & !kranke
+                                        INTENT(INOUT) :: ru_tend_hdiff, & !kranke
                                                          ru_tend_vdiff, & !kranke
                                                          ru_tend_damp,  & !kranke
                                                          ru_tend_phys,  & !kranke
@@ -148,9 +148,7 @@ CONTAINS
   :: nba_rij
 
 ! Local
-    REAL , DIMENSION( ims:ime , kms:kme, jms:jme  ) :: ru_tend_old, & 
-                                                       rv_tend_old, &
-                                                       t_tend_old     ! kranke
+    INTEGER :: its, ite, jts, jte, itf, jtf, ktf
     REAL, DIMENSION( ims:ime, jms:jme ) :: ht_loc
     REAL :: scale_factor
     INTEGER, DIMENSION( ims:ime, jms:jme ) :: shadowmask 
@@ -163,9 +161,7 @@ CONTAINS
     INTEGER  n
     LOGICAL :: stepsp_test
 
-#if ( WRF_DFI_RADAR == 1 )
     INTEGER  i_start,i_end,j_start,j_end,i,j,k
-#endif
 
     REAL, DIMENSION(ims:ime,jms:jme) :: SPFORCS3d_loc, SPFORCC3d_loc, SP_AMP3d_loc
 
@@ -793,9 +789,16 @@ ENDIF
 
 BENCH_START(update_phy_ten_tim)
        !$OMP PARALLEL DO   &
-       !$OMP PRIVATE ( ij )
+       !$OMP PRIVATE ( ij, its, ite, jts, jte, itf, jtf, ktf, i_start, i_end, j_start, j_end, i, j, k )
 
        DO ij = 1 , grid%num_tiles
+         its = grid%i_start(ij)
+         ite = grid%i_end(ij)
+         jts = grid%j_start(ij)
+         jte = grid%j_end(ij)
+         itf = MIN(ite, ide-1)
+         jtf = MIN(jte, jde-1)
+         ktf = MIN(k_end, kde-1)
 
          CALL wrf_debug ( 200 , ' call update_phy_ten' )
 #if ( WRF_DFI_RADAR == 1 )
@@ -820,9 +823,9 @@ BENCH_START(update_phy_ten_tim)
            ENDDO
          ENDIF
 #endif
-         ru_tend_old = ru_tendf                           ! kranke
-         rv_tend_old = rv_tendf                           ! kranke
-         t_tend_old  = t_tendf                            ! kranke
+         ru_tend_phys(its:ite,k_start:ktf,jts:jtf) = ru_tendf(its:ite,k_start:ktf,jts:jtf)
+         rv_tend_phys(its:itf,k_start:ktf,jts:jte) = rv_tendf(its:itf,k_start:ktf,jts:jte)
+         t_tend_phys(its:itf,k_start:ktf,jts:jtf) = t_tendf(its:itf,k_start:ktf,jts:jtf)
          CALL update_phy_ten(ph_tendf,t_tendf, ru_tendf, rv_tendf,moist_tend ,&
                            scalar_tend, mu_tendf,                           &
                            grid%rthraten,grid%rthblten,grid%rthcuten,grid%rthshten, &
@@ -851,9 +854,12 @@ BENCH_START(update_phy_ten_tim)
                            grid%i_start(ij), grid%i_end(ij),                &
                            grid%j_start(ij), grid%j_end(ij),                &
                            k_start, k_end                               )
-         ru_tend_phys = ru_tendf - ru_tend_old             ! kranke
-         rv_tend_phys = rv_tendf - rv_tend_old             ! kranke
-         t_tend_phys  = t_tendf  - t_tend_old              ! kranke
+         ru_tend_phys(its:ite,k_start:ktf,jts:jtf) = ru_tendf(its:ite,k_start:ktf,jts:jtf) - &
+             ru_tend_phys(its:ite,k_start:ktf,jts:jtf)
+         rv_tend_phys(its:itf,k_start:ktf,jts:jte) = rv_tendf(its:itf,k_start:ktf,jts:jte) - &
+             rv_tend_phys(its:itf,k_start:ktf,jts:jte)
+         t_tend_phys(its:itf,k_start:ktf,jts:jtf) = t_tendf(its:itf,k_start:ktf,jts:jtf) - &
+             t_tend_phys(its:itf,k_start:ktf,jts:jtf)
        END DO
        !$OMP END PARALLEL DO
 BENCH_END(update_phy_ten_tim)
@@ -912,11 +918,18 @@ to see if perturbation of moist potential temperature is OK.
        IF ( (config_flags%damp_opt == 101) .OR. &
             (config_flags%damp_opt == 103)      ) THEN
          !$OMP PARALLEL DO   &
-         !$OMP PRIVATE ( ij )
+         !$OMP PRIVATE ( ij, its, ite, jts, jte, itf, jtf, ktf )
          DO ij = 1 , grid%num_tiles
-           ru_tend_old = ru_tendf                           ! kranke
-           rv_tend_old = rv_tendf                           ! kranke
-           t_tend_old  = t_tendf                            ! kranke
+           its = grid%i_start(ij)
+           ite = grid%i_end(ij)
+           jts = grid%j_start(ij)
+           jte = grid%j_end(ij)
+           itf = MIN(ite, ide-1)
+           jtf = MIN(jte, jde-1)
+           ktf = MIN(k_end, kde-1)
+           ru_tend_damp(its:ite,k_start:ktf,jts:jtf) = ru_tendf(its:ite,k_start:ktf,jts:jtf)
+           rv_tend_damp(its:itf,k_start:ktf,jts:jte) = rv_tendf(its:itf,k_start:ktf,jts:jte)
+           t_tend_damp(its:itf,k_start:ktf,jts:jtf) = t_tendf(its:itf,k_start:ktf,jts:jtf)
            CALL damptop( grid%u_2, grid%v_2, grid%t_2, &
                          grid%mut, grid%muu, grid%muv, &
                          pi_phy,                                &
@@ -926,9 +939,12 @@ to see if perturbation of moist potential temperature is OK.
                          grid%i_start(ij), grid%i_end(ij),      &
                          grid%j_start(ij), grid%j_end(ij),      &
                          k_start, k_end                         )
-           ru_tend_damp = ru_tendf - ru_tend_old             ! kranke
-           rv_tend_damp = rv_tendf - rv_tend_old             ! kranke
-           t_tend_damp  = t_tendf  - t_tend_old             ! kranke
+           ru_tend_damp(its:ite,k_start:ktf,jts:jtf) = ru_tendf(its:ite,k_start:ktf,jts:jtf) - &
+               ru_tend_damp(its:ite,k_start:ktf,jts:jtf)
+           rv_tend_damp(its:itf,k_start:ktf,jts:jte) = rv_tendf(its:itf,k_start:ktf,jts:jte) - &
+               rv_tend_damp(its:itf,k_start:ktf,jts:jte)
+           t_tend_damp(its:itf,k_start:ktf,jts:jtf) = t_tendf(its:itf,k_start:ktf,jts:jtf) - &
+               t_tend_damp(its:itf,k_start:ktf,jts:jtf)
          END DO
          !$OMP END PARALLEL DO
        END IF
@@ -1060,11 +1076,18 @@ BENCH_END(tke_rhs_tim)
 !XZ    implicit solver for vertical diffusion tendency
          IF( config_flags%km_opt .eq. 5 ) THEN
               !$OMP PARALLEL DO   &
-              !$OMP PRIVATE ( ij )
+              !$OMP PRIVATE ( ij, its, ite, jts, jte, itf, jtf, ktf )
               DO ij = 1 , grid%num_tiles
-              ru_tend_old = ru_tendf                           ! kranke
-              rv_tend_old = rv_tendf                           ! kranke
-              t_tend_old  = t_tendf                            ! kranke
+                its = grid%i_start(ij)
+                ite = grid%i_end(ij)
+                jts = grid%j_start(ij)
+                jte = grid%j_end(ij)
+                itf = MIN(ite, ide-1)
+                jtf = MIN(jte, jde-1)
+                ktf = MIN(k_end, kde-1)
+              ru_tend_vdiff(its:ite,k_start:ktf,jts:jtf) = ru_tendf(its:ite,k_start:ktf,jts:jtf)
+              rv_tend_vdiff(its:itf,k_start:ktf,jts:jte) = rv_tendf(its:itf,k_start:ktf,jts:jte)
+              t_tend_vdiff(its:itf,k_start:ktf,jts:jtf) = t_tendf(its:itf,k_start:ktf,jts:jtf)
               CALL vertical_diffusion_implicit(ru_tendf, rv_tendf, rw_tendf,                              &
                                                t_tendf, tke_tend,                                         &
                                                moist_tend, num_moist,                                     &
@@ -1086,9 +1109,12 @@ BENCH_END(tke_rhs_tim)
                                                grid%i_start(ij), grid%i_end(ij),                          &
                                                grid%j_start(ij), grid%j_end(ij),                          &
                                                k_start, k_end      )
-              ru_tend_vdiff = ru_tendf - ru_tend_old             ! kranke
-              rv_tend_vdiff = rv_tendf - rv_tend_old             ! kranke
-              t_tend_vdiff  = t_tendf  - t_tend_old              ! kranke
+              ru_tend_vdiff(its:ite,k_start:ktf,jts:jtf) = ru_tendf(its:ite,k_start:ktf,jts:jtf) - &
+                  ru_tend_vdiff(its:ite,k_start:ktf,jts:jtf)
+              rv_tend_vdiff(its:itf,k_start:ktf,jts:jte) = rv_tendf(its:itf,k_start:ktf,jts:jte) - &
+                  rv_tend_vdiff(its:itf,k_start:ktf,jts:jte)
+              t_tend_vdiff(its:itf,k_start:ktf,jts:jtf) = t_tendf(its:itf,k_start:ktf,jts:jtf) - &
+                  t_tend_vdiff(its:itf,k_start:ktf,jts:jtf)
               ENDDO
               !$OMP END PARALLEL DO
 
@@ -1096,13 +1122,20 @@ BENCH_END(tke_rhs_tim)
 
 BENCH_START(vert_diff_tim)
            !$OMP PARALLEL DO   &
-           !$OMP PRIVATE ( ij )
+           !$OMP PRIVATE ( ij, its, ite, jts, jte, itf, jtf, ktf )
            DO ij = 1 , grid%num_tiles
+             its = grid%i_start(ij)
+             ite = grid%i_end(ij)
+             jts = grid%j_start(ij)
+             jte = grid%j_end(ij)
+             itf = MIN(ite, ide-1)
+             jtf = MIN(jte, jde-1)
+             ktf = MIN(k_end, kde-1)
 
              CALL wrf_debug ( 200 , ' call vertical_diffusion_2 ' )
-             ru_tend_old = ru_tendf                           ! kranke
-             rv_tend_old = rv_tendf                           ! kranke
-             t_tend_old  = t_tendf                            ! kranke
+             ru_tend_vdiff(its:ite,k_start:ktf,jts:jtf) = ru_tendf(its:ite,k_start:ktf,jts:jtf)
+             rv_tend_vdiff(its:itf,k_start:ktf,jts:jte) = rv_tendf(its:itf,k_start:ktf,jts:jte)
+             t_tend_vdiff(its:itf,k_start:ktf,jts:jtf) = t_tendf(its:itf,k_start:ktf,jts:jtf)
              CALL vertical_diffusion_2( ru_tendf, rv_tendf, rw_tendf,            &
                                       t_tendf, tke_tend,                         &
                                       moist_tend, num_moist,                      &
@@ -1123,9 +1156,12 @@ BENCH_START(vert_diff_tim)
                                       grid%i_start(ij), grid%i_end(ij),          &
                                       grid%j_start(ij), grid%j_end(ij),          &
                                       k_start, k_end                             )
-             ru_tend_vdiff = ru_tendf - ru_tend_old             ! kranke
-             rv_tend_vdiff = rv_tendf - rv_tend_old             ! kranke
-             t_tend_vdiff  = t_tendf  - t_tend_old              ! kranke
+             ru_tend_vdiff(its:ite,k_start:ktf,jts:jtf) = ru_tendf(its:ite,k_start:ktf,jts:jtf) - &
+                 ru_tend_vdiff(its:ite,k_start:ktf,jts:jtf)
+             rv_tend_vdiff(its:itf,k_start:ktf,jts:jte) = rv_tendf(its:itf,k_start:ktf,jts:jte) - &
+                 rv_tend_vdiff(its:itf,k_start:ktf,jts:jte)
+             t_tend_vdiff(its:itf,k_start:ktf,jts:jtf) = t_tendf(its:itf,k_start:ktf,jts:jtf) - &
+                 t_tend_vdiff(its:itf,k_start:ktf,jts:jtf)
            ENDDO
            !$OMP END PARALLEL DO
 BENCH_END(vert_diff_tim)
@@ -1135,13 +1171,20 @@ BENCH_END(vert_diff_tim)
 !
 BENCH_START(hor_diff_tim)
          !$OMP PARALLEL DO   &
-         !$OMP PRIVATE ( ij )
+         !$OMP PRIVATE ( ij, its, ite, jts, jte, itf, jtf, ktf )
          DO ij = 1 , grid%num_tiles
+           its = grid%i_start(ij)
+           ite = grid%i_end(ij)
+           jts = grid%j_start(ij)
+           jte = grid%j_end(ij)
+           itf = MIN(ite, ide-1)
+           jtf = MIN(jte, jde-1)
+           ktf = MIN(k_end, kde-1)
 
            CALL wrf_debug ( 200 , ' call horizontal_diffusion_2' )
-           ru_tend_old = ru_tendf                           ! kranke
-           rv_tend_old = rv_tendf                           ! kranke
-           t_tend_old  = t_tendf                            ! kranke
+           ru_tend_hdiff(its:ite,k_start:ktf,jts:jtf) = ru_tendf(its:ite,k_start:ktf,jts:jtf)
+           rv_tend_hdiff(its:itf,k_start:ktf,jts:jte) = rv_tendf(its:itf,k_start:ktf,jts:jte)
+           t_tend_hdiff(its:itf,k_start:ktf,jts:jtf) = t_tendf(its:itf,k_start:ktf,jts:jtf)
            CALL horizontal_diffusion_2( t_tendf, ru_tendf, rv_tendf, rw_tendf, &
                                       tke_tend,                              &
                                       moist_tend, num_moist,                  &
@@ -1165,9 +1208,12 @@ BENCH_START(hor_diff_tim)
                                       grid%i_start(ij), grid%i_end(ij),      &
                                       grid%j_start(ij), grid%j_end(ij),      &
                                       k_start    , k_end                    )
-           ru_tend_hdiff = ru_tendf - ru_tend_old             ! kranke
-           rv_tend_hdiff = rv_tendf - rv_tend_old             ! kranke
-           t_tend_hdiff  = t_tendf  - t_tend_old              ! kranke
+           ru_tend_hdiff(its:ite,k_start:ktf,jts:jtf) = ru_tendf(its:ite,k_start:ktf,jts:jtf) - &
+               ru_tend_hdiff(its:ite,k_start:ktf,jts:jtf)
+           rv_tend_hdiff(its:itf,k_start:ktf,jts:jte) = rv_tendf(its:itf,k_start:ktf,jts:jte) - &
+               rv_tend_hdiff(its:itf,k_start:ktf,jts:jte)
+           t_tend_hdiff(its:itf,k_start:ktf,jts:jtf) = t_tendf(its:itf,k_start:ktf,jts:jtf) - &
+               t_tend_hdiff(its:itf,k_start:ktf,jts:jtf)
          ENDDO
          !$OMP END PARALLEL DO
 BENCH_END(hor_diff_tim)

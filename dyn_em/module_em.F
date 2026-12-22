@@ -272,6 +272,16 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                         INTENT(OUT  ) :: ru_tend, &
                                                          rv_tend, &
                                                          rw_tend, &
+                                                         t_tend,  &
+                                                         ph_tend, &
+                                                         RTHFTEN, &
+                                                          u_save, &
+                                                          v_save, &
+                                                          w_save, &
+                                                         ph_save, &
+                                                          t_save
+
+   REAL , DIMENSION( ims:ime , kms:kme, jms:jme ), INTENT(INOUT) :: &
                                                          ru_tend_cor,   & !kranke
                                                          ru_tend_adv,   & !kranke
                                                          ru_tend_pgf,   & !kranke
@@ -292,15 +302,7 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                                          t_tend_hdiff,  & !kranke
                                                          t_tend_vdiff,  & !kranke
                                                          t_tend_damp,   & !kranke
-                                                         t_tend_6diff,  & !kranke
-                                                         t_tend,  &
-                                                         ph_tend, &
-                                                         RTHFTEN, &
-                                                          u_save, &
-                                                          v_save, &
-                                                          w_save, &
-                                                         ph_save, &
-                                                          t_save
+                                                         t_tend_6diff
 
    REAL , DIMENSION( ims:ime , kms:kme, jms:jme  ) ,               &
                                         INTENT(INOUT) :: ru_tendf, &
@@ -378,9 +380,7 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
    REAL , DIMENSION( ims:ime , jms:jme )         :: muv_old, muv_new                                                              
    LOGICAL                                       :: ieva
 
-   REAL , DIMENSION( ims:ime , kms:kme, jms:jme  ) :: ru_tend_old, &  
-                                                      rv_tend_old, & !kranke
-                                                      t_tend_old     !kranke
+    INTEGER :: itf, jtf, ktf
    
 !<DESCRIPTION>
 !
@@ -401,6 +401,10 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
 !  (5) 3D diffusion on coordinate surfaces.
 !
 !</DESCRIPTION>
+
+   itf = MIN(ite, ide-1)
+   jtf = MIN(jte, jde-1)
+   ktf = MIN(kte, kde-1)
 
    CALL zero_tend ( ru_tend,                      &
                     ids, ide, jds, jde, kds, kde, &
@@ -524,7 +528,7 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
 ! Okay do normal advection now....using the wwE array
 
    IF( (rk_step == rk_order) .and. ( adv_opt == WENO_MOM ) ) THEN
-     ru_tend_old = ru_tend                           ! kranke
+     ru_tend_adv(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf)
      CALL advect_weno_u ( u, u , ru_tend, ru, rv, wwE,  &
                           c1h, c2h,                     &
                           mut, time_step, config_flags, &
@@ -534,11 +538,12 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                           ids, ide, jds, jde, kds, kde, &
                           ims, ime, jms, jme, kms, kme, &
                           its, ite, jts, jte, kts, kte )
-     ru_tend_adv = ru_tend - ru_tend_old             ! kranke
+     ru_tend_adv(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf) - &
+         ru_tend_adv(its:ite,kts:ktf,jts:jtf)
 
    ELSE
 
-     ru_tend_old = ru_tend                           ! kranke
+     ru_tend_adv(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf)
      CALL advect_u ( u, u , ru_tend, ru, rv, wwE,  &
                      c1h, c2h,                     &
                      mut, time_step, config_flags, &
@@ -548,12 +553,13 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                      ids, ide, jds, jde, kds, kde, &
                      ims, ime, jms, jme, kms, kme, &
                      its, ite, jts, jte, kts, kte )
-     ru_tend_adv = ru_tend - ru_tend_old             ! kranke
+     ru_tend_adv(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf) - &
+         ru_tend_adv(its:ite,kts:ktf,jts:jtf)
 
    ENDIF
 
    IF( ieva ) THEN
-     ru_tend_old = ru_tend                           ! kranke
+     ru_tend_adv(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf)
      CALL advect_u_implicit ( u, u_old, ru_tend, ru, rv, wwI,  &
                               c1h, c2h,                        &
                               muu_old, muu, muu_new,           &
@@ -566,11 +572,12 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                               ids, ide, jds, jde, kds, kde,    &
                               ims, ime, jms, jme, kms, kme,    &
                               its, ite, jts, jte, kts, kte )
+     ru_tend_adv(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf) - &
+         ru_tend_adv(its:ite,kts:ktf,jts:jtf)
    ENDIF
-   ru_tend_adv = ru_tend - ru_tend_old             ! kranke
 
    IF( (rk_step == rk_order) .and. ( adv_opt == WENO_MOM ) ) THEN
-      rv_tend_old = rv_tend                            ! kranke
+      rv_tend_adv(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte)
       CALL advect_weno_v ( v, v , rv_tend, ru, rv, wwE,  &
                            c1h, c2h,                     &
                            mut, time_step, config_flags, &
@@ -580,9 +587,10 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                            ids, ide, jds, jde, kds, kde, &
                            ims, ime, jms, jme, kms, kme, &
                            its, ite, jts, jte, kts, kte )
-      rv_tend_adv = rv_tend - rv_tend_old              ! kranke
+      rv_tend_adv(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte) - &
+          rv_tend_adv(its:itf,kts:ktf,jts:jte)
    ELSE
-     rv_tend_old = rv_tend                            ! kranke
+     rv_tend_adv(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte)
      CALL advect_v ( v, v , rv_tend, ru, rv, wwE,  &
                      c1h, c2h,                     &
                      mut, time_step, config_flags, &
@@ -592,11 +600,12 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                      ids, ide, jds, jde, kds, kde, &
                      ims, ime, jms, jme, kms, kme, &
                      its, ite, jts, jte, kts, kte )
-     rv_tend_adv = rv_tend - rv_tend_old              ! kranke
+     rv_tend_adv(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte) - &
+         rv_tend_adv(its:itf,kts:ktf,jts:jte)
    ENDIF
 
    IF( ieva ) THEN
-     rv_tend_old = rv_tend                            ! kranke
+     rv_tend_adv(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte)
      CALL advect_v_implicit ( v, v_old, rv_tend, ru, rv, wwI,  &
                               c1h, c2h,                        &
                               muv_old, muv, muv_new,           &
@@ -609,7 +618,8 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                               ids, ide, jds, jde, kds, kde,    &
                               ims, ime, jms, jme, kms, kme,    &
                               its, ite, jts, jte, kts, kte )
-     rv_tend_adv = rv_tend - rv_tend_old              ! kranke
+     rv_tend_adv(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte) - &
+         rv_tend_adv(its:itf,kts:ktf,jts:jte)
    ENDIF
 
    IF (non_hydrostatic) THEN
@@ -653,7 +663,7 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
      
 ! also use weno for monotonic scalar option so that the h_ and z_tendency arrays are not needed
 
-     t_tend_old = t_tend                            ! kranke
+     t_tend_adv(its:itf,kts:ktf,jts:jtf) = t_tend(its:itf,kts:ktf,jts:jtf)
      CALL advect_scalar_weno ( t, t, t_tend, ru, rv, wwE,     &
                                c1h, c2h, mut, time_step,      &
                                config_flags,                  &
@@ -663,11 +673,12 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                ids, ide, jds, jde, kds, kde,  &
                                ims, ime, jms, jme, kms, kme,  &
                                its, ite, jts, jte, kts, kte  )
-     t_tend_adv = t_tend - t_tend_old              ! kranke
+     t_tend_adv(its:itf,kts:ktf,jts:jtf) = t_tend(its:itf,kts:ktf,jts:jtf) - &
+         t_tend_adv(its:itf,kts:ktf,jts:jtf)
 
    ELSE
 
-     t_tend_old = t_tend                            ! kranke
+     t_tend_adv(its:itf,kts:ktf,jts:jtf) = t_tend(its:itf,kts:ktf,jts:jtf)
      CALL advect_scalar ( t, t, t_tend, ru, rv, wwE,    &
                           c1h, c2h,                     &
                           mut, time_step, config_flags, &
@@ -677,14 +688,15 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                           ids, ide, jds, jde, kds, kde, &
                           ims, ime, jms, jme, kms, kme, &
                           its, ite, jts, jte, kts, kte )
-     t_tend_adv = t_tend - t_tend_old              ! kranke
+     t_tend_adv(its:itf,kts:ktf,jts:jtf) = t_tend(its:itf,kts:ktf,jts:jtf) - &
+         t_tend_adv(its:itf,kts:ktf,jts:jtf)
 
 
    ENDIF
 
    IF( ieva ) THEN
       
-     t_tend_old = t_tend                            ! kranke
+     t_tend_adv(its:itf,kts:ktf,jts:jtf) = t_tend(its:itf,kts:ktf,jts:jtf)
      CALL advect_s_implicit ( t, t_old, t_tend, ru, rv, wwI,  &
                               c1h, c2h,                       &
                               mut_old, mut, mut_new,          &
@@ -697,7 +709,8 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                               ids, ide, jds, jde, kds, kde,   &
                               ims, ime, jms, jme, kms, kme,   &
                               its, ite, jts, jte, kts, kte )
-     t_tend_adv = t_tend - t_tend_old              ! kranke
+     t_tend_adv(its:itf,kts:ktf,jts:jtf) = t_tend(its:itf,kts:ktf,jts:jtf) - &
+         t_tend_adv(its:itf,kts:ktf,jts:jtf)
 
    ENDIF
      
@@ -764,8 +777,8 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
      
    ENDIF  ! IEVA
 
-   ru_tend_old = ru_tend                              ! kranke
-   rv_tend_old = rv_tend                              ! kranke
+   ru_tend_pgf(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf)
+   rv_tend_pgf(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte)
    CALL horizontal_pressure_gradient( ru_tend,rv_tend,                 &
                                        ph,alt,p,pb,al,php,cqu,cqv,     &
                                        muu,muv,mu,c1h,c2h,fnm,fnp,rdnw,&
@@ -777,8 +790,10 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                        ids, ide, jds, jde, kds, kde,   &
                                        ims, ime, jms, jme, kms, kme,   &
                                        its, ite, jts, jte, kts, kte   )
-     ru_tend_pgf = ru_tend - ru_tend_old               ! kranke
-     rv_tend_pgf = rv_tend - rv_tend_old               ! kranke
+   ru_tend_pgf(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf) - &
+       ru_tend_pgf(its:ite,kts:ktf,jts:jtf)
+   rv_tend_pgf(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte) - &
+       rv_tend_pgf(its:itf,kts:ktf,jts:jte)
 
    IF (non_hydrostatic) THEN
         CALL pg_buoy_w( rw_tend, p, cqw, mu, mub,       &
@@ -799,8 +814,8 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                     its, ite, jts, jte, kts, kte     )
 
    IF(config_flags%pert_coriolis) THEN
-        ru_tend_old = ru_tend                              ! kranke
-        rv_tend_old = rv_tend                              ! kranke
+        ru_tend_cor(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf)
+        rv_tend_cor(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte)
         CALL perturbation_coriolis ( ru, rv, rw,                   &
                                      ru_tend,  rv_tend,  rw_tend,  &
                                      config_flags,                 &
@@ -812,11 +827,13 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                      ids, ide, jds, jde, kds, kde, &
                                      ims, ime, jms, jme, kms, kme, &
                                      its, ite, jts, jte, kts, kte )
-       ru_tend_cor = ru_tend - ru_tend_old               ! kranke
-       rv_tend_cor = rv_tend - rv_tend_old               ! kranke
+        ru_tend_cor(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf) - &
+            ru_tend_cor(its:ite,kts:ktf,jts:jtf)
+        rv_tend_cor(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte) - &
+            rv_tend_cor(its:itf,kts:ktf,jts:jte)
    ELSE
-        ru_tend_old = ru_tend                              ! kranke
-        rv_tend_old = rv_tend                              ! kranke
+        ru_tend_cor(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf)
+        rv_tend_cor(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte)
         CALL coriolis ( ru, rv, rw,                   &
                         ru_tend,  rv_tend,  rw_tend,  &
                         config_flags,                 &
@@ -826,12 +843,14 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                         ids, ide, jds, jde, kds, kde, &
                         ims, ime, jms, jme, kms, kme, &
                         its, ite, jts, jte, kts, kte )
-       ru_tend_cor = ru_tend - ru_tend_old               ! kranke
-       rv_tend_cor = rv_tend - rv_tend_old               ! kranke
+        ru_tend_cor(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf) - &
+            ru_tend_cor(its:ite,kts:ktf,jts:jtf)
+        rv_tend_cor(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte) - &
+            rv_tend_cor(its:itf,kts:ktf,jts:jte)
    END IF
 
-   ru_tend_old = ru_tend                              ! kranke
-   rv_tend_old = rv_tend                              ! kranke
+   ru_tend_curv(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf)
+   rv_tend_curv(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte)
    CALL curvature ( ru, rv, rw, u, v, w,            &
                      ru_tend,  rv_tend,  rw_tend,    &
                      config_flags,                   &
@@ -841,8 +860,10 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                      ids, ide, jds, jde, kds, kde,   &
                      ims, ime, jms, jme, kms, kme,   &
                      its, ite, jts, jte, kts, kte   )
-   ru_tend_curv = ru_tend - ru_tend_old               ! kranke
-   rv_tend_curv = rv_tend - rv_tend_old               ! kranke
+   ru_tend_curv(its:ite,kts:ktf,jts:jtf) = ru_tend(its:ite,kts:ktf,jts:jtf) - &
+       ru_tend_curv(its:ite,kts:ktf,jts:jtf)
+   rv_tend_curv(its:itf,kts:ktf,jts:jte) = rv_tend(its:itf,kts:ktf,jts:jte) - &
+       rv_tend_curv(its:itf,kts:ktf,jts:jte)
 
 ! Damping option added for Held-Suarez test (also uses lw option HELDSUAREZ)
 
@@ -865,7 +886,7 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
 
     diff_opt1 : IF (config_flags%diff_opt .eq. 1) THEN
 
-        ru_tend_old = ru_tendf                          ! kranke
+        ru_tend_hdiff(its:ite,kts:ktf,jts:jtf) = ru_tendf(its:ite,kts:ktf,jts:jtf)
         CALL horizontal_diffusion ('u', u, ru_tendf, mut,               &
                                         c1h, c2h, config_flags,         &
                                         msfux, msfuy, msfvx, msfvx_inv, &
@@ -875,9 +896,10 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                         ims, ime, jms, jme, kms, kme,   &
                                         its, ite, jts, jte, kts, kte   )
 
-        ru_tend_hdiff = ru_tendf - ru_tend_old         ! kranke
+        ru_tend_hdiff(its:ite,kts:ktf,jts:jtf) = ru_tendf(its:ite,kts:ktf,jts:jtf) - &
+            ru_tend_hdiff(its:ite,kts:ktf,jts:jtf)
 
-        rv_tend_old = rv_tendf                         ! kranke
+        rv_tend_hdiff(its:itf,kts:ktf,jts:jte) = rv_tendf(its:itf,kts:ktf,jts:jte)
         CALL horizontal_diffusion ('v', v, rv_tendf, mut,               &
                                         c1h, c2h, config_flags,         &
                                         msfux, msfuy, msfvx, msfvx_inv, &
@@ -886,7 +908,8 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                         ids, ide, jds, jde, kds, kde,   &
                                         ims, ime, jms, jme, kms, kme,   &
                                         its, ite, jts, jte, kts, kte   )
-        rv_tend_hdiff = rv_tendf - rv_tend_old         ! kranke
+        rv_tend_hdiff(its:itf,kts:ktf,jts:jte) = rv_tendf(its:itf,kts:ktf,jts:jte) - &
+            rv_tend_hdiff(its:itf,kts:ktf,jts:jte)
 
         CALL horizontal_diffusion ('w', w, rw_tendf, mut,               &
                                         c1f, c2f, config_flags,         &
@@ -898,7 +921,7 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                         its, ite, jts, jte, kts, kte   )
 
         khdq = 3.*khdif
-        t_tend_old = t_tendf                         ! kranke
+        t_tend_hdiff(its:itf,kts:ktf,jts:jtf) = t_tendf(its:itf,kts:ktf,jts:jtf)
         CALL horizontal_diffusion_3dmp ( 'm', t, t_tendf, mut,            &
                                          c1h, c2h,                        &
                                          config_flags, t_init,            &
@@ -908,27 +931,30 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                          ids, ide, jds, jde, kds, kde,    &
                                          ims, ime, jms, jme, kms, kme,    &
                                          its, ite, jts, jte, kts, kte    )
-        t_tend_hdiff = t_tendf - t_tend_old         ! kranke
+        t_tend_hdiff(its:itf,kts:ktf,jts:jtf) = t_tendf(its:itf,kts:ktf,jts:jtf) - &
+            t_tend_hdiff(its:itf,kts:ktf,jts:jtf)
 
         pbl_test : IF (config_flags%bl_pbl_physics .eq. 0) THEN
 
-          ru_tend_old = ru_tendf                         ! kranke
+          ru_tend_vdiff(its:ite,kts:ktf,jts:jtf) = ru_tendf(its:ite,kts:ktf,jts:jtf)
           CALL vertical_diffusion_u ( u, ru_tendf, config_flags,      &
                                       u_base, c1h, c2h,               &
                                       alt, muu, rdn, rdnw, kvdif,     &
                                       ids, ide, jds, jde, kds, kde,   &
                                       ims, ime, jms, jme, kms, kme,   &
                                       its, ite, jts, jte, kts, kte   )
-          ru_tend_vdiff = ru_tendf - ru_tend_old         ! kranke
+          ru_tend_vdiff(its:ite,kts:ktf,jts:jtf) = ru_tendf(its:ite,kts:ktf,jts:jtf) - &
+              ru_tend_vdiff(its:ite,kts:ktf,jts:jtf)
 
-          rv_tend_old = rv_tendf                         ! kranke
+          rv_tend_vdiff(its:itf,kts:ktf,jts:jte) = rv_tendf(its:itf,kts:ktf,jts:jte)
           CALL vertical_diffusion_v ( v, rv_tendf, config_flags,      &
                                       v_base, c1h, c2h,               &
                                       alt, muv, rdn, rdnw, kvdif,     &
                                       ids, ide, jds, jde, kds, kde,   &
                                       ims, ime, jms, jme, kms, kme,   &
                                       its, ite, jts, jte, kts, kte   )
-          rv_tend_vdiff = rv_tendf - rv_tend_old         ! kranke
+          rv_tend_vdiff(its:itf,kts:ktf,jts:jte) = rv_tendf(its:itf,kts:ktf,jts:jte) - &
+              rv_tend_vdiff(its:itf,kts:ktf,jts:jte)
 
           IF (non_hydrostatic)                                           &
           CALL vertical_diffusion ( 'w', w, rw_tendf, config_flags,      &
@@ -939,14 +965,15 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                     its, ite, jts, jte, kts, kte        )
 
           kvdq = 3.*kvdif
-          t_tend_old = t_tendf                         ! kranke
+          t_tend_vdiff(its:itf,kts:ktf,jts:jtf) = t_tendf(its:itf,kts:ktf,jts:jtf)
           CALL vertical_diffusion_3dmp ( t, t_tendf, config_flags, t_init,     &
                                          c1h, c2h,                             &
                                          alt, mut, rdn, rdnw, kvdq ,           &
                                          ids, ide, jds, jde, kds, kde,         &
                                          ims, ime, jms, jme, kms, kme,         &
                                          its, ite, jts, jte, kts, kte         )
-          t_tend_vdiff = t_tendf - t_tend_old         ! kranke
+          t_tend_vdiff(its:itf,kts:ktf,jts:jtf) = t_tendf(its:itf,kts:ktf,jts:jtf) - &
+              t_tend_vdiff(its:itf,kts:ktf,jts:jtf)
 
         ENDIF pbl_test
 
@@ -956,7 +983,7 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
 
     IF ( diff_6th_opt .NE. 0 ) THEN
 
-      ru_tend_old = ru_tendf                         ! kranke
+      ru_tend_6diff(its:ite,kts:ktf,jts:jtf) = ru_tendf(its:ite,kts:ktf,jts:jtf)
       CALL sixth_order_diffusion( 'u', u, ru_tendf, mut, dt,          &
                                        config_flags, c1h, c2h,        &
                                        diff_6th_opt, diff_6th_factor, &
@@ -968,9 +995,10 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                        ids, ide, jds, jde, kds, kde,  &
                                        ims, ime, jms, jme, kms, kme,  &
                                        its, ite, jts, jte, kts, kte )
-      ru_tend_6diff = ru_tendf - ru_tend_old         ! kranke
+      ru_tend_6diff(its:ite,kts:ktf,jts:jtf) = ru_tendf(its:ite,kts:ktf,jts:jtf) - &
+          ru_tend_6diff(its:ite,kts:ktf,jts:jtf)
 
-      rv_tend_old = rv_tendf                         ! kranke
+      rv_tend_6diff(its:itf,kts:ktf,jts:jte) = rv_tendf(its:itf,kts:ktf,jts:jte)
       CALL sixth_order_diffusion( 'v', v, rv_tendf, mut, dt,          &
                                        config_flags, c1h, c2h,        &
                                        diff_6th_opt, diff_6th_factor, &
@@ -982,7 +1010,8 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                        ids, ide, jds, jde, kds, kde,  &
                                        ims, ime, jms, jme, kms, kme,  &
                                        its, ite, jts, jte, kts, kte )
-      rv_tend_6diff = rv_tendf - rv_tend_old         ! kranke
+      rv_tend_6diff(its:itf,kts:ktf,jts:jte) = rv_tendf(its:itf,kts:ktf,jts:jte) - &
+          rv_tend_6diff(its:itf,kts:ktf,jts:jte)
 
       IF (non_hydrostatic)                                            &
       CALL sixth_order_diffusion( 'w', w, rw_tendf, mut, dt,          &
@@ -997,7 +1026,7 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                        ims, ime, jms, jme, kms, kme,  &
                                        its, ite, jts, jte, kts, kte )
 
-      t_tend_old = t_tendf                         ! kranke
+      t_tend_6diff(its:itf,kts:ktf,jts:jtf) = t_tendf(its:itf,kts:ktf,jts:jtf)
       CALL sixth_order_diffusion( 'm', t,  t_tendf, mut, dt,          &
                                        config_flags, c1h, c2h,        &
                                        diff_6th_opt, diff_6th_factor, &
@@ -1009,14 +1038,15 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                                        ids, ide, jds, jde, kds, kde,  &
                                        ims, ime, jms, jme, kms, kme,  &
                                        its, ite, jts, jte, kts, kte )
-      t_tend_6diff = t_tendf - t_tend_old         ! kranke
+      t_tend_6diff(its:itf,kts:ktf,jts:jtf) = t_tendf(its:itf,kts:ktf,jts:jtf) - &
+          t_tend_6diff(its:itf,kts:ktf,jts:jtf)
 
     ENDIF
 
     IF( damp_opt .eq. 2 ) THEN                                      
-       ru_tend_old = ru_tendf                         ! kranke
-       rv_tend_old = rv_tendf                         ! kranke
-       t_tend_old  = t_tendf                         ! kranke
+       ru_tend_damp(its:ite,kts:ktf,jts:jtf) = ru_tendf(its:ite,kts:ktf,jts:jtf)
+       rv_tend_damp(its:itf,kts:ktf,jts:jte) = rv_tendf(its:itf,kts:ktf,jts:jte)
+       t_tend_damp(its:itf,kts:ktf,jts:jtf) = t_tendf(its:itf,kts:ktf,jts:jtf)
        CALL rk_rayleigh_damp( ru_tendf, rv_tendf,              &
                               rw_tendf, t_tendf,               &
                               u, v, w, t, t_init,              &
@@ -1027,9 +1057,12 @@ SUBROUTINE rk_tendency ( config_flags, rk_step,                           &
                               ids, ide, jds, jde, kds, kde,    &
                               ims, ime, jms, jme, kms, kme,    &
                               its, ite, jts, jte, kts, kte   )
-      ru_tend_damp = ru_tendf - ru_tend_old         ! kranke
-      rv_tend_damp = rv_tendf - rv_tend_old         ! kranke
-      t_tend_damp  = t_tendf  - t_tend_old         ! kranke
+       ru_tend_damp(its:ite,kts:ktf,jts:jtf) = ru_tendf(its:ite,kts:ktf,jts:jtf) - &
+           ru_tend_damp(its:ite,kts:ktf,jts:jtf)
+       rv_tend_damp(its:itf,kts:ktf,jts:jte) = rv_tendf(its:itf,kts:ktf,jts:jte) - &
+           rv_tend_damp(its:itf,kts:ktf,jts:jte)
+       t_tend_damp(its:itf,kts:ktf,jts:jtf) = t_tendf(its:itf,kts:ktf,jts:jtf) - &
+           t_tend_damp(its:itf,kts:ktf,jts:jtf)
     ENDIF
 
     IF( rad_nudge .eq. 1 )                                     &

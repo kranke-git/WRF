@@ -951,14 +951,13 @@ CONTAINS
    REAL , DIMENSION( ims:ime , jms:jme ) , INTENT(IN   ) :: muu, muv,   &
                                                             msfuy, msfvx, &
 							    msft, mut
-   REAL :: decfac
   
 !----------------------------------------------------------------
 ! kranke - Accumulated total and separated tendencies
 
 
    !$OMP PARALLEL DO   &
-   !$OMP PRIVATE ( ij )
+   !$OMP PRIVATE ( ij, i, j, k, its, ite, jts, jte, kts, kte, itf, jtf, ktf )
    DO ij = 1,num_tiles
      
      ! Define useful indices
@@ -1037,8 +1036,7 @@ CONTAINS
        DO j=jts,jtf     ! unstaggered
          DO k=kts,ktf   ! unstaggered
            DO i=its,ite ! staggered
-             ! calculate factor to decouple tendency (mu * u --> u )
-             decfac = (c1h(k)*muu(i,j)+c2h(k))/msfuy(i,j)
+
              ! u-tendencies      
              aru_tend(i,k,j)       = aru_tend(i,k,j)       +  ru_tend(i,k,j)*dt
              aru_tend_adv(i,k,j)   = aru_tend_adv(i,k,j)   +  ru_tend_adv(i,k,j)*dt
@@ -1058,8 +1056,7 @@ CONTAINS
        DO j=jts,jte     ! staggered
          DO k=kts,ktf   ! unstaggered
            DO i=its,itf ! unstaggered
-           ! calculate factor to decouple tendency (mu * u --> u )
-           decfac = (c1h(k)*muv(i,j)+c2h(k))/msfvx(i,j)
+
            ! v-tendencies
            arv_tend(i,k,j)       = arv_tend(i,k,j)       +  rv_tend(i,k,j)*dt
            arv_tend_adv(i,k,j)   = arv_tend_adv(i,k,j)   +  rv_tend_adv(i,k,j)*dt
@@ -1080,8 +1077,7 @@ CONTAINS
        DO j=jts,jtf     ! unstaggered
          DO k=kts,ktf   ! unstaggered
            DO i=its,itf ! unstaggered
-	     ! Decoupling factor
-             decfac = c1h(k)*mut(i,j)+c2h(k)
+
 	     ! Moisture related stuff
              arq_tend_adv(i,k,j)  = arq_tend_adv(i,k,j)  + RQVFTEN(i,k,j)*dt
 	     ! theta related stuff
