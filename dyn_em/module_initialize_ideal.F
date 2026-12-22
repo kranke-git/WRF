@@ -1632,6 +1632,7 @@ CONTAINS
   DO I = its, min(ide-1,ite)
          grid%tsk(i,j) = theta_surf * (p_surf/p1000mb)**rcp
          grid%tmn(i,j) = grid%tsk(i,j)
+         IF (config_flags%sf_ocean_physics == FIXEDSLABSCHEME) grid%sst(i,j) = grid%tsk(i,j)
   ENDDO
   ENDDO
 
