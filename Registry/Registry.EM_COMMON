@@ -148,6 +148,88 @@ state    real   erod           ij.      misc        1        -     i012rd  "EROD
 state    real   bathymetry     ij       dyn_em      1        -     i1  "bathymetry" "Bathymetry and topography" "m"
 state   integer BATHYMETRY_FLAG -       misc        1        -     i0rh   "BATHYMETRY_FLAG"   "Flag for bathymetry in the global attributes for metgrid data"
 
+
+# --------------------------------------------------------------------------------------
+# new tendency variables for dynamical analysis - kranke
+# --------------------------------------------------------------------------------------
+
+state   real    ru_tend_adv     ikj     dyn_em          1               X               h "RU_TEND_ADV"       "u-advection tendency" ""
+state   real    ru_tend_pgf     ikj     dyn_em          1               X               h "RU_TEND_PGF"       "u-pressure gradient tendency" ""
+state   real    ru_tend_cor     ikj     dyn_em          1               X               h "RU_TEND_COR"       "u-coriolis tendency" ""
+state   real    ru_tend_curv    ikj     dyn_em          1               X               h "RU_TEND_CURV"      "u curvature gradient tendency" ""
+state   real    ru_tend_hdiff   ikj     dyn_em          1               X               h "RU_TEND_HDIFF"     "u horizontal diffusion tendency" ""
+state   real    ru_tend_phys    ikj     dyn_em          1               X               h "RU_TEND_PHYS"      "total u physics tendency" ""
+state   real    ru_tend_damp    ikj     dyn_em          1               X               h "RU_TEND_DAMP"      "u-damping tendency" ""
+state   real    ru_tend_vdiff   ikj     dyn_em          1               X               h "RU_TEND_VDIFF"     "u vertical diffusion tendency" ""
+state   real    ru_tend_6diff   ikj     dyn_em          1               X               h "RU_TEND_6DIFF"     "u 6th order diffusion tendency" ""
+
+state   real    rv_tend_adv     ikj     dyn_em          1               Y               h "RV_TEND_ADV"       "v-advection tendency" ""
+state   real    rv_tend_pgf     ikj     dyn_em          1               Y               h "RV_TEND_PGF"       "v-pressure gradient tendency" ""
+state   real    rv_tend_cor     ikj     dyn_em          1               Y               h "RV_TEND_COR"       "v-coriolis tendency" ""
+state   real    rv_tend_curv    ikj     dyn_em          1               Y               h "RV_TEND_CURV"      "v curvature gradient tendency" ""
+state   real    rv_tend_hdiff   ikj     dyn_em          1               Y               h "RV_TEND_HDIFF"     "v horizontal diffusion tendency" ""
+state   real    rv_tend_phys    ikj     dyn_em          1               Y               h "RV_TEND_PHYS"      "total v physics tendency" ""
+state   real    rv_tend_damp    ikj     dyn_em          1               Y               h "RV_TEND_DAMP"      "v-damping tendency" ""
+state   real    rv_tend_vdiff   ikj     dyn_em          1               Y               h "RV_TEND_VDIFF"     "v vertical diffusion tendency" ""
+state   real    rv_tend_6diff   ikj     dyn_em          1               Y               h "RV_TEND_6DIFF"     "v 6th order diffusion tendency" ""
+
+
+state   real    t_tend_adv      ikj     dyn_em          1               -               h "T_TEND_ADV"        "theta-advection tendency" ""
+state   real    t_tend_hdiff    ikj     dyn_em          1               -               h "T_TEND_HDIFF"      "theta horizontal diffusion tendency" ""
+state   real    t_tend_phys     ikj     dyn_em          1               -               h "T_TEND_PHYS"       "total theta physics tendency" ""
+state   real    t_tend_damp     ikj     dyn_em          1               -               h "T_TEND_DAMP"       "theta-damping tendency" ""
+state   real    t_tend_vdiff    ikj     dyn_em          1               -               h "T_TEND_VDIFF"      "theta vertical diffusion tendency" ""
+state   real    t_tend_6diff    ikj     dyn_em          1               -               h "T_TEND_6DIFF"      "theta 6th order diffusion tendency" ""
+
+# Accumulated ones
+
+state   real    aru_tend        ikj     dyn_em          1               X               h "ARU_TEND"          "tstep accumulated u tendency" ""
+state   real    aru_tend_adv    ikj     dyn_em          1               X               h "ARU_TEND_ADV"      "tstep accumulated u adv tendency" ""
+state   real    aru_tend_pgf    ikj     dyn_em          1               X               h "ARU_TEND_PGF"      "tstep accumulated u pgf tendency" ""
+state   real    aru_tend_cor    ikj     dyn_em          1               X               h "ARU_TEND_COR"      "tstep accumulated u cor tendency" ""
+state   real    aru_tend_curv   ikj     dyn_em          1               X               h "ARU_TEND_CURV"     "tstep accumulated u curv tendency" ""
+state   real    aru_tend_hdiff  ikj     dyn_em          1               X               h "ARU_TEND_HDIFF"    "tstep accumulated u hdiff tendency" ""
+state   real    aru_tend_phys   ikj     dyn_em          1               X               h "ARU_TEND_PHYS"     "tstep accumulated u phys tendency" ""
+state   real    aru_tend_damp   ikj     dyn_em          1               X               h "ARU_TEND_DAMP"     "tstep accumulated u damp tendency" ""
+state   real    aru_tend_vdiff  ikj     dyn_em          1               X               h "ARU_TEND_VDIFF"    "tstep accumulated u vdiff tendency" ""
+state   real    aru_tend_6diff  ikj     dyn_em          1               X               h "ARU_TEND_6DIFF"    "tstep accumulated u 6diff tendency" ""
+
+state   real    arv_tend        ikj     dyn_em          1               Y               h "ARV_TEND"          "tstep accumulated v tendency" ""
+state   real    arv_tend_adv    ikj     dyn_em          1               Y               h "ARV_TEND_ADV"      "tstep accumulated v adv tendency" ""
+state   real    arv_tend_pgf    ikj     dyn_em          1               Y               h "ARV_TEND_PGF"      "tstep accumulated v pgf tendency" ""
+state   real    arv_tend_cor    ikj     dyn_em          1               Y               h "ARV_TEND_COR"      "tstep accumulated v cor tendency" ""
+state   real    arv_tend_curv   ikj     dyn_em          1               Y               h "ARV_TEND_CURV"     "tstep accumulated v curv tendency" ""
+state   real    arv_tend_hdiff  ikj     dyn_em          1               Y               h "ARV_TEND_HDIFF"    "tstep accumulated v hdiff tendency" ""
+state   real    arv_tend_phys   ikj     dyn_em          1               Y               h "ARV_TEND_PHYS"     "tstep accumulated v phys tendency" ""
+state   real    arv_tend_damp   ikj     dyn_em          1               Y               h "ARV_TEND_DAMP"     "tstep accumulated v damp tendency" ""
+state   real    arv_tend_vdiff  ikj     dyn_em          1               Y               h "ARV_TEND_VDIFF"    "tstep accumulated v vdiff tendency" ""
+state   real    arv_tend_6diff  ikj     dyn_em          1               Y               h "ARV_TEND_6DIFF"    "tstep accumulated v 6diff tendency" ""
+
+state   real    at_tend_adv     ikj     dyn_em          1               -               h "AT_TEND_ADV"       "tstep accumulated theta adv tendency" ""
+state   real    at_tend_hdiff   ikj     dyn_em          1               -               h "AT_TEND_HDIFF"     "tstep accumulated theta hdiff tendency" ""
+state   real    at_tend_phys    ikj     dyn_em          1               -               h "AT_TEND_PHYS"      "tstep accumulated theta phys tendency" ""
+state   real    at_tend_damp    ikj     dyn_em          1               -               h "AT_TEND_DAMP"      "tstep accumulated theta damp tendency" ""
+state   real    at_tend_vdiff   ikj     dyn_em          1               -               h "AT_TEND_VDIFF"     "tstep accumulated theta vdiff tendency" ""
+state   real    at_tend_6diff   ikj     dyn_em          1               -               h "AT_TEND_6DIFF"     "tstep accumulated theta 6diff tendency" ""
+
+# Acoustic analysis
+
+state   real    ru_tend_acst    ikj     dyn_em          1               X               h "RU_TEND_ACST"      "u-acoustic tendency" ""
+state   real    ru_tend_r       ikj     dyn_em          1               X               h "RU_TEND_R"         "ru_tend from acoustic time step" ""
+state   real    rv_tend_acst    ikj     dyn_em          1               Y               h "RV_TEND_ACST"      "v-acoustic tendency" ""
+state   real    rv_tend_r       ikj     dyn_em          1               Y               h "RV_TEND_R"         "rv_tend from acoustic time step" ""
+state   real    t_tend_acst     ikj     dyn_em          1               -               h "T_TEND_ACST"       "theta-acoustic tendency" ""
+state   real    t_tend_r        ikj     dyn_em          1               -               h "T_TEND_R"          "t_tend from acoustic time step" ""
+state   real    aru_tend_acst   ikj     dyn_em          1               X               h "ARU_TEND_ACST"     "Accumulated u-acoustic tendency" ""
+state   real    aru_tend_r      ikj     dyn_em          1               X               h "ARU_TEND_R"        "Accumulated ru_tend from acoustic time step" ""
+state   real    arv_tend_acst   ikj     dyn_em          1               Y               h "ARV_TEND_ACST"     "Accumulated v-acoustic tendency" ""
+state   real    arv_tend_r      ikj     dyn_em          1               Y               h "ARV_TEND_R"        "Accumulated rv_tend from acoustic time step" ""
+state   real    at_tend_acst    ikj     dyn_em          1               -               h "AT_TEND_ACST"      "Accumulated theta-acoustic tendency" ""
+state   real    at_tend_r       ikj     dyn_em          1               -               h "AT_TEND_R"         "Accumulated t_tend from acoustic time step" ""
+
+# Moisture analysis
+state   real    arq_tend_adv    ikj     dyn_em          1               -               h "ARQ_TEND_ADV"      "Accumulated RQVFTEN from acoustic time step" ""
+
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------
 #                                               
 # Variables for Eulerian mass coordinate dynamics                                            
@@ -160,7 +242,7 @@ state    real   u              ikjb     dyn_em      2         X     \
      i0rhusdf=(bdy_interp:dt)       "U"                      "x-wind component"   "m s-1"
 state    real   ru             ikj     dyn_em      1         X      -        "MU_U"        "mu-coupled u"   "Pa m s-1"
 state    real   ru_m           ikj     dyn_em      1         X      -        "ru_m"        ""   ""
-state    real   ru_tend        ikj     dyn_em      1         X      -        "ru_tend"        ""   ""                                   
+state    real   ru_tend        ikj     dyn_em      1         X      h        "ru_tend"        ""   ""                                   
 i1       real   ru_tendf       ikj     dyn_em      1         X                                          
 state    real   u_save         ikj     dyn_em      1         X      -        "u_save"
 state    real   z_force        |       dyn_em      1         -      i3rh     "Z_FORCE" "height of forcing input" "m"
@@ -173,7 +255,7 @@ state    real   v              ikjb     dyn_em      2         Y     \
      i0rhusdf=(bdy_interp:dt)        "V"                     "y-wind component"   "m s-1"
 state    real   rv             ikj     dyn_em      1         Y      -        "MU_V"        "mu-coupled v"   "Pa m s-1"
 state    real   rv_m           ikj     dyn_em      1         Y      -        "rv_m"
-state    real   rv_tend        ikj     dyn_em      1         Y      -        "rv_tend"
+state    real   rv_tend        ikj     dyn_em      1         Y      h        "rv_tend"
 i1       real   rv_tendf       ikj     dyn_em      1         Y                                          
 state    real   v_save         ikj     dyn_em      1         Y      -        "v_save"                   
 state    real   v_g            |       dyn_em      1         -      i3rh     "V_G" "y-direction geostrophic wind" "m s-1"
@@ -182,7 +264,7 @@ state    real   v_g_tend       |       dyn_em      1         -      i3rh     "V_
 # Vertical Vel                                          
 state    real   w              ikjb     dyn_em      2         Z     \
         irhusdf=(bdy_interp:dt)  "w"                          "z-wind component"   "m s-1"
-state    real   ww             ikj     dyn_em      1         Z      r         "ww"   "mu-coupled eta-dot"    "Pa s-1"
+state    real   ww             ikj     dyn_em      1         Z      irh       "ww"   "mu-coupled eta-dot"    "Pa s-1"
 state    real   rw             ikj     dyn_em      1         Z      -         "rw"   "mu-coupled w"          "Pa m s-1"
 i1       real   ww1            ikj     dyn_em      1         Z                                          
 i1       real   wwE            ikj     dyn_em      1         Z      -         "wwE"  "Explicit vertical velocity" "Pa s-1"
@@ -292,9 +374,9 @@ state    real   mub_fine        ij     dyn_em      1         -      -           
 state    real   mub_save        ij     dyn_em      1         -      -           "mub_save" "nest temp, holds orig fine grid mub" "Pa"
 state    real   mu0             ij     dyn_em      1         -      i1          "mu0" "initial dry mass in column" "Pa"
 state    real   mudf            ij     dyn_em      1         -      -           "mudf" "" ""
-state    real   muu             ij     dyn_em      1          X     -           "muu"
+state    real   muu             ij     dyn_em      1          X     h           "muu"
 state    real   muus            ij     dyn_em      1          X     -           "muus"
-state    real   muv             ij     dyn_em      1          Y     -           "muv"
+state    real   muv             ij     dyn_em      1          Y     h           "muv"
 state    real   muvs            ij     dyn_em      1          Y     -           "muvs"
 state    real   mut             ij     dyn_em      1          -     -           "mut"
 state    real   muts            ij     dyn_em      1          -     -           "muts"
@@ -311,7 +393,7 @@ state    real   ht_coarse       ij     misc        1   -     r                - 
 
 
 # TKE
-state    real   tke            ikj     dyn_em      2         -       r        "tke"          "TURBULENCE KINETIC ENERGY"     "m2 s-2"
+state    real   tke            ikj     dyn_em      2         -       irhdus   "tke"          "TURBULENCE KINETIC ENERGY"     "m2 s-2"
 i1       real   tke_tend       ikj     dyn_em      1         -      
 
 # variables in 3DTKE scheme (km_opt=5)
@@ -326,8 +408,8 @@ state    real  xkmv_meso       ikj     dyn_em        1         -      -      "XK
 # Pressure and Density
 state    real   p              ikj     dyn_em      1         -      irh       "p"           "perturbation pressure"         "Pa"
 state    real   al             ikj     dyn_em      1         -      ir        "al"          "inverse perturbation density"  "m3 kg-1"
-state    real   alt            ikj     dyn_em      1         -      r         "alt"         "inverse density"               "m3 kg-1"
-state    real   alb            ikj     dyn_em      1         -      irdus     "alb"         "inverse base density"          "m3 kg-1"
+state    real   alt            ikj     dyn_em      1         -      rh        "alt"         "inverse density"               "m3 kg-1"
+state    real   alb            ikj     dyn_em      1         -      irhdus    "alb"         "inverse base density"          "m3 kg-1"
 state    real   zx             ikj     dyn_em      1         XZ     -         " "  " "  " "    
 state    real   zy             ikj     dyn_em      1         YZ     -         " "  " "  " "   
 state    real   rdz            ikj     dyn_em      1         Z      -         " "  " "  " "   
@@ -818,6 +900,8 @@ state    real   ts_gph_profile ?!k       misc      -         -      -        "TS
 state    real   ts_th_profile  ?!k       misc      -         -      -        "TS_TH_PROFILE"  "Total potential temperature, vertical profile" "K"
 state    real   ts_qv_profile  ?!k       misc      -         -      -        "TS_QV_PROFILE"  "Water vapor mixing ratio, vertical profile" "kg/kg"
 state    real   ts_p_profile   ?!k       misc      -         -      -        "TS_P_PROFILE"   "Pressure, vertical profile" "Pa"
+state    real   ts_ke_profile  ?!k       misc      -         -      -        "TS_KE_PROFILE"  "TKE from variable tke, vertical profile"
+state    real   ts_kp_profile  ?!k       misc      -         -      -        "TS_KP_PROFILE"  "TKE_PBL from variable tke_pbl, vertical profile"
 
 
 # urban model variables
@@ -1067,8 +1151,8 @@ state   real   pek_adv        ikjftb  scalar      1         -      i0rusdf=(bdy_
 state   real   pep_adv        ikjftb  scalar      1         -      i0rusdf=(bdy_interp:dt) "pep_adv"       "TKE dissipating rate from EEPS"      "m2 s-3"
 
 # MYJ PBL variables; GBM PBL: EXCH_H, EXCH_M
-state    real   EXCH_H          ikj     misc        1         Z     r        "EXCH_H"               "SCALAR EXCHANGE COEFFICIENTS "                "m2 s-1"
-state    real   EXCH_M          ikj     misc        1         Z     r        "EXCH_M"               "EXCHANGE COEFFICIENTS "                       "m2 s-1"
+state    real   EXCH_H          ikj     misc        1         Z     rh       "EXCH_H"               "SCALAR EXCHANGE COEFFICIENTS "                "m2 s-1"
+state    real   EXCH_M          ikj     misc        1         Z     rh       "EXCH_M"               "EXCHANGE COEFFICIENTS "                       "m2 s-1"
 state    real  CT               ij      misc        1         -     r        "CT"                    "COUNTERGRADIENT TERM"    "K"
 state   real   THZ0             ij     misc        1         -      r        "THZ0"                  "POTENTIAL TEMPERATURE AT ZNT"                 "K"
 state    real  Z0               ij     misc        1         -      r        "Z0"                    "Background ROUGHNESS LENGTH"                  "m"
@@ -1706,7 +1790,7 @@ state integer  STEPAVE_COUNT     -       misc        1         -      r      "ST
 
 #
 state    real  RTHFTEN          ikj     misc        1         -      r        "RTHFTEN"               "TOTAL ADVECTIVE POTENTIAL TEMPERATURE TENDENCY"  "K s-1"
-state    real  RQVFTEN          ikj     misc        1         -      r        "RQVFTEN"               "TOTAL ADVECTIVE MOISTURE TENDENCY"     "kg kg-1 s-1"
+state    real  RQVFTEN          ikj     misc        1         -      rh       "RQVFTEN"               "TOTAL ADVECTIVE MOISTURE TENDENCY"     "kg kg-1 s-1"
 
 state integer  STEPCU          -        misc        1         -      r        "STEPCU"                "NUMBER OF FUNDAMENTAL TIMESTEPS BETWEEN CONVECTION CALLS"  ""
                                                 
@@ -2009,18 +2093,18 @@ state    real   soiltb         ij      dyn_em      1         -       r        "s
 state integer  STEPBL          -        misc        1         -      r        "STEPBL"                "NUMBER OF FUNDAMENTAL TIMESTEPS BETWEEN PBL CALLS" ""      
 state    real  taucldi         ikj      misc        1         -      r        "TAUCLDI"               "CLOUD OPTICAL THICKNESS FOR ICE"              ""
 state    real  taucldc         ikj      misc        1         -      r        "TAUCLDC"               "CLOUD OPTICAL THICKNESS FOR WATER"            ""
-state   real  defor11          ikj      misc        1         -     r         "defor11"               "DEFORMATION 11"              "s-1"      
-state   real  defor22          ikj      misc        1         -     r         "defor22"               "DEFORMATION 22"              "s-1"      
-state   real  defor12          ikj      misc        1         -     r         "defor12"               "DEFORMATION 12"              "s-1"      
-state   real  defor33          ikj      misc        1         z     r         "defor33"               "DEFORMATION 33"              "s-1"      
-state   real  defor13          ikj      misc        1         z     r         "defor13"               "DEFORMATION 13"              "s-1"      
-state   real  defor23          ikj      misc        1         z     r         "defor23"               "DEFORMATION 23"              "s-1"      
-state   real   xkmv            ikj      misc        1         -     r         "xkmv"                  "VERTICAL EDDY VISCOSITY"     "m2 s-1"      
-state   real   xkmh            ikj      misc        1         -     r         "xkmh"                  "HORIZONTAL EDDY VISCOSITY"   "m2 s-1"      
-state   real   xkhv            ikj      misc        1         -     r         "xkhv"                  "VERTICAL EDDY DIFFUSIVITY OF HEAT"                               "m2 s-1"      
-state   real   xkhh            ikj      misc        1         -     r         "xkhh"                  "HORIZONTAL EDDY DIFFUSIVITY OF HEAT"                             "m2 s-1"      
+state   real  defor11          ikj      misc        1         -     rh        "defor11"               "DEFORMATION 11"              "s-1"      
+state   real  defor22          ikj      misc        1         -     rh        "defor22"               "DEFORMATION 22"              "s-1"      
+state   real  defor12          ikj      misc        1         -     rh        "defor12"               "DEFORMATION 12"              "s-1"      
+state   real  defor33          ikj      misc        1         z     rh        "defor33"               "DEFORMATION 33"              "s-1"      
+state   real  defor13          ikj      misc        1         z     rh        "defor13"               "DEFORMATION 13"              "s-1"      
+state   real  defor23          ikj      misc        1         z     rh        "defor23"               "DEFORMATION 23"              "s-1"      
+state   real   xkmv            ikj      misc        1         -     rh        "xkmv"                  "VERTICAL EDDY VISCOSITY"     "m2 s-1"      
+state   real   xkmh            ikj      misc        1         -     rh        "xkmh"                  "HORIZONTAL EDDY VISCOSITY"   "m2 s-1"      
+state   real   xkhv            ikj      misc        1         -     rh        "xkhv"                  "VERTICAL EDDY DIFFUSIVITY OF HEAT"                               "m2 s-1"      
+state   real   xkhh            ikj      misc        1         -     rh        "xkhh"                  "HORIZONTAL EDDY DIFFUSIVITY OF HEAT"                             "m2 s-1"      
 state   real    div            ikj      misc        1         -     r         "div"                   "DIVERGENCE"                                                      "s-1"
-state   real    BN2            ikj      misc        1         -     r         "BN2"                   "BRUNT-VAISALA FREQUENCY"                                         "s-2"
+state   real    BN2            ikj      misc        1         -     rh        "BN2"                   "BRUNT-VAISALA FREQUENCY"                                         "s-2"
 state  logical warm_rain        -       misc        1         -     -         "warm_rain"              "WARM_RAIN_LOGICAL"
 state  logical adv_moist_cond   -       misc        1         -     -         "adv_moist_cond"         "ADVECT MOIST CONDENSATES LOGICAL"
 state  integer save_topo_from_real -    dyn_em	    1         -     i02rh     "save_topo_from_real"    "1=original topo from real/0=topo modified by WRF"      "flag"

@@ -10,43 +10,43 @@ END MODULE module_diag_misc
 
 MODULE module_diag_misc
 CONTAINS
-   SUBROUTINE diagnostic_output_calc(                                 &
-                      ids,ide, jds,jde, kds,kde,                      &
-                      ims,ime, jms,jme, kms,kme,                      &
-                      ips,ipe, jps,jpe, kps,kpe,                      & ! patch  dims
-                      i_start,i_end,j_start,j_end,kts,kte,num_tiles   &
-                     ,dpsdt,dmudt                                     &
-                     ,p8w,pk1m,mu_2,mu_2m                             &
-                     ,raincv,rainncv,rainc,rainnc                     &
-                     ,i_rainc,i_rainnc                                &
-                     ,hfx,sfcevp,lh,t2                                &
-                     ,ACSWUPT,ACSWUPTC,ACSWDNT,ACSWDNTC               & ! Optional
-                     ,ACSWUPB,ACSWUPBC,ACSWDNB,ACSWDNBC               & ! Optional
-                     ,ACLWUPT,ACLWUPTC,ACLWDNT,ACLWDNTC               & ! Optional
-                     ,ACLWUPB,ACLWUPBC,ACLWDNB,ACLWDNBC               & ! Optional
-                     ,I_ACSWUPT,I_ACSWUPTC,I_ACSWDNT,I_ACSWDNTC       & ! Optional
-                     ,I_ACSWUPB,I_ACSWUPBC,I_ACSWDNB,I_ACSWDNBC       & ! Optional
-                     ,I_ACLWUPT,I_ACLWUPTC,I_ACLWDNT,I_ACLWDNTC       & ! Optional
-                     ,I_ACLWUPB,I_ACLWUPBC,I_ACLWDNB,I_ACLWDNBC       & ! Optional
-                     ,athmp, aqvmp                                    &
-                     ,athcu, aqvcu, aucu, avcu                        &
-                     ,athsh, aqvsh, aush, avsh                        &
-                     ,athbl, aqvbl, aubl, avbl                        &
-                     ,athralw, athrasw                                &
-                     ,h_diabatic, qv_diabatic                         &
-                     ,rthcuten, rqvcuten, rucuten, rvcuten            &
-                     ,rthshten, rqvshten, rushten, rvshten            &
-                     ,rthblten, rqvblten, rublten, rvblten            &
-                     ,rthratenlw, rthratensw                          &
-                     ,dt,xtime                                        &
-                     ,diag_print                                      &
-                     ,bucket_mm, bucket_J                             &
-                     ,prec_acc_c, prec_acc_nc, snow_acc_nc            &
-                     ,snowncv, prec_acc_dt, curr_secs2                &
-                     ,history_interval                                &
-                     ,itimestep                                       &
-                     ,cu_used, shcu_used, acc_phy_tend                &
-                                                                      )
+   SUBROUTINE diagnostic_output_calc(                                              &
+                      ids,ide, jds,jde, kds,kde,                                   &
+                      ims,ime, jms,jme, kms,kme,                                   &
+                      ips,ipe, jps,jpe, kps,kpe,                                   &
+                      i_start,i_end,j_start,j_end,kts,kte,num_tiles                &
+                     ,dpsdt,dmudt                                                  &
+                     ,p8w,pk1m,mu_2,mu_2m                                          &
+                     ,raincv,rainncv,rainc,rainnc                                  &
+                     ,i_rainc,i_rainnc                                             &
+                     ,hfx,sfcevp,lh,t2                                             &
+                     ,ACSWUPT,ACSWUPTC,ACSWDNT,ACSWDNTC                            & ! Optional
+                     ,ACSWUPB,ACSWUPBC,ACSWDNB,ACSWDNBC                            & ! Optional
+                     ,ACLWUPT,ACLWUPTC,ACLWDNT,ACLWDNTC                            & ! Optional
+                     ,ACLWUPB,ACLWUPBC,ACLWDNB,ACLWDNBC                            & ! Optional
+                     ,I_ACSWUPT,I_ACSWUPTC,I_ACSWDNT,I_ACSWDNTC                    & ! Optional
+                     ,I_ACSWUPB,I_ACSWUPBC,I_ACSWDNB,I_ACSWDNBC                    & ! Optional
+                     ,I_ACLWUPT,I_ACLWUPTC,I_ACLWDNT,I_ACLWDNTC                    & ! Optional
+                     ,I_ACLWUPB,I_ACLWUPBC,I_ACLWDNB,I_ACLWDNBC                    & ! Optional
+                     ,athmp, aqvmp                                                 &
+                     ,athcu, aqvcu, aucu, avcu                                     &
+                     ,athsh, aqvsh, aush, avsh                                     &
+                     ,athbl, aqvbl, aubl, avbl                                     &
+                     ,athralw, athrasw                                             &
+                     ,h_diabatic, qv_diabatic                                      &
+                     ,rthcuten, rqvcuten, rucuten, rvcuten                         &
+                     ,rthshten, rqvshten, rushten, rvshten                         &
+                     ,rthblten, rqvblten, rublten, rvblten                         &
+                     ,rthratenlw, rthratensw                                       &
+                     ,dt,xtime                                                     &
+                     ,diag_print                                                   &
+                     ,bucket_mm, bucket_J                                          &
+                     ,prec_acc_c, prec_acc_nc, snow_acc_nc                         &
+                     ,snowncv, prec_acc_dt, curr_secs2                             &
+                     ,history_interval                                             &
+                     ,itimestep                                                    &
+                     ,cu_used, shcu_used, acc_phy_tend                             &
+                                                                                   )
 !----------------------------------------------------------------------
 
   USE module_dm, ONLY: wrf_dm_sum_real, wrf_dm_maxval
@@ -168,19 +168,19 @@ CONTAINS
  
    REAL,  INTENT(IN   ) :: DT, XTIME
    INTEGER,  INTENT(IN   )  ::  cu_used, shcu_used, acc_phy_tend
-   REAL, DIMENSION( ims:ime, kms:kme, jms:jme ), INTENT(INOUT) ::&
-                                                    athmp,aqvmp  &
-                                         ,athcu,aqvcu,aucu,avcu  &
-                                         ,athsh,aqvsh,aush,avsh  &
-                                         ,athbl,aqvbl,aubl,avbl  &
-                                               ,athralw,athrasw
+   REAL, DIMENSION( ims:ime, kms:kme, jms:jme ), INTENT(INOUT) ::  &
+                                                    athmp,aqvmp    &
+                                         ,athcu,aqvcu,aucu,avcu    &
+                                         ,athsh,aqvsh,aush,avsh    &
+                                         ,athbl,aqvbl,aubl,avbl    &
+                                               ,athralw,athrasw 
 
    REAL, DIMENSION( ims:ime, kms:kme, jms:jme ), INTENT(IN) ::   &
                                          h_diabatic,qv_diabatic  &
                              ,rthcuten,rqvcuten,rucuten,rvcuten  &
                              ,rthshten,rqvshten,rushten,rvshten  &
                              ,rthblten,rqvblten,rublten,rvblten  &
-                                         ,rthratenlw,rthratensw
+                                         ,rthratenlw,rthratensw  
 
    INTEGER, DIMENSION( ims:ime , jms:jme ), INTENT(INOUT) ::     &
                                                        I_RAINC,  &
@@ -284,6 +284,7 @@ CONTAINS
       ENDDO
     ENDDO
    ENDIF
+
 
 !-----------------------------------------------------------------
 ! Handle accumulations with buckets to prevent round-off truncation in long runs
@@ -640,7 +641,6 @@ CONTAINS
 
    END SUBROUTINE diagnostic_output_calc
 
-
 !-------------------------- NOAHMP model diagnostic output
    subroutine noahmp_output_calc(  ims,ime, jms,jme                                  ,&
       i_start  ,i_end    ,j_start  ,j_end    ,num_tiles                              ,&
@@ -848,7 +848,260 @@ CONTAINS
    endif
 
    end subroutine noahmp_output_calc
+   
 
+!-----------------------------------------------------------------
+! kranke - Jan 2023 ----------------------------------------------
+! New Subroutine to diagnose accumulated tendencies
+
+   SUBROUTINE diagnose_accumulated_tendencies(                                      &
+                      ids,ide, jds,jde, kds,kde,                                    & ! domain dims (to check boundaries)
+                      ims,ime, jms,jme, kms,kme,                                    & ! memory dims (patch + halo for MPI)
+                      ips,ipe, jps,jpe, kps,kpe,                                    & ! patch dims  (patch=MPI-rank)
+                      i_start,i_end,j_start,j_end,num_tiles,                        & ! tile dims (useless for MPI-only builds)
+                      curr_secs2, history_interval,                                 & ! time parameters
+                      c1h, c2h, muu, muv, mut, msfuy, msfvx, msft, dt,              & ! parameters to decouple tendencies (mu*u -> u)
+                      ru_tend, ru_tend_adv, ru_tend_pgf, ru_tend_cor,               &
+                      ru_tend_curv, ru_tend_hdiff, ru_tend_phys, ru_tend_damp,      &
+                      ru_tend_vdiff, ru_tend_6diff, rv_tend, rv_tend_adv,           &
+                      rv_tend_pgf, rv_tend_cor, rv_tend_curv, rv_tend_hdiff,        &
+                      rv_tend_phys, rv_tend_damp, rv_tend_vdiff, rv_tend_6diff,     &
+                      t_tend_r, t_tend_adv, t_tend_hdiff, t_tend_phys,              &
+                      t_tend_damp, t_tend_vdiff, t_tend_6diff,                      &
+                      aru_tend, aru_tend_adv, aru_tend_pgf, aru_tend_cor,           &
+                      aru_tend_curv, aru_tend_hdiff, aru_tend_phys, aru_tend_damp,  &
+                      aru_tend_vdiff, aru_tend_6diff, arv_tend, arv_tend_adv,       &
+                      arv_tend_pgf, arv_tend_cor, arv_tend_curv, arv_tend_hdiff,    &
+                      arv_tend_phys, arv_tend_damp, arv_tend_vdiff, arv_tend_6diff, &
+                      at_tend_r, at_tend_adv, at_tend_hdiff, at_tend_phys,          &
+                      at_tend_damp, at_tend_vdiff, at_tend_6diff,                   &
+                      aru_tend_acst, arv_tend_acst, ru_tend_acst, rv_tend_acst,     &
+                      t_tend_acst, at_tend_acst,                                    &
+                      RQVFTEN, arq_tend_adv                                         )
+   !----------------------------------------------------------------------
+   IMPLICIT NONE
+   
+   ! Tiles parameters
+   INTEGER, DIMENSION(num_tiles), INTENT(IN) ::                  &
+                      i_start,i_end,j_start,j_end
+
+   ! Indices variables/number of tiles
+   INTEGER,      INTENT(IN   )    ::                             &
+                                      ids,ide, jds,jde, kds,kde, &
+                                      ims,ime, jms,jme, kms,kme, &
+                                      ips,ipe, jps,jpe, kps,kpe
+
+   INTEGER :: its,ite, jts,jte, kts,kte, itf,jtf,ktf, num_tiles
+   INTEGER :: ij, i, j, k
+   
+   ! Accumulated tendencies
+   REAL, DIMENSION( ims:ime, kms:kme, jms:jme ), INTENT(INOUT) ::         &
+			                  ! u-related
+                                          aru_tend, aru_tend_adv,         &
+                                          aru_tend_pgf, aru_tend_cor,     &
+                                          aru_tend_curv, aru_tend_hdiff,  &
+                                          aru_tend_phys, aru_tend_damp,   &
+                                          aru_tend_vdiff, aru_tend_6diff, &
+					  aru_tend_acst,                  &
+					  ! v-related
+                                          arv_tend, arv_tend_adv,         &
+                                          arv_tend_pgf, arv_tend_cor,     &
+                                          arv_tend_curv, arv_tend_hdiff,  &
+                                          arv_tend_phys, arv_tend_damp,   &
+                                          arv_tend_vdiff, arv_tend_6diff, &
+					  arv_tend_acst,                  &
+					  ! theta-related
+                                          at_tend_r, at_tend_adv,        &
+                                          at_tend_hdiff, at_tend_phys,   &
+                                          at_tend_damp,  at_tend_vdiff,  &
+                                          at_tend_6diff, at_tend_acst,   &
+					  ! q-related
+                                          arq_tend_adv
+
+   ! Time-Step Wide tendencies
+   REAL, DIMENSION( ims:ime, kms:kme, jms:jme ), INTENT(IN) ::          &
+                                          ! u-related
+                                          ru_tend, ru_tend_adv,         &
+                                          ru_tend_pgf, ru_tend_cor,     &
+                                          ru_tend_curv, ru_tend_hdiff,  &
+                                          ru_tend_phys, ru_tend_damp,   &
+                                          ru_tend_vdiff, ru_tend_6diff, &
+                                          ru_tend_acst,                 &
+                                          ! v-related
+                                          rv_tend, rv_tend_adv,         &
+                                          rv_tend_pgf, rv_tend_cor,     &
+                                          rv_tend_curv, rv_tend_hdiff,  &
+                                          rv_tend_phys, rv_tend_damp,   &
+                                          rv_tend_vdiff, rv_tend_6diff, &
+                                          rv_tend_acst,                 &
+                                          ! theta-related
+                                          t_tend_r,t_tend_adv,          &
+                                          t_tend_hdiff, t_tend_phys,    &
+                                          t_tend_damp,  t_tend_vdiff,   &
+                                          t_tend_6diff, t_tend_acst,    &
+                                          ! q-related
+				          RQVFTEN
+
+   ! Time parameters
+   REAL,  INTENT(IN   ) :: dt, curr_secs2
+   INTEGER, INTENT(IN) :: history_interval
+    
+   ! Parameters for decoupling
+   REAL , DIMENSION( kms:kme ) ,    INTENT(IN   ) :: c1h, c2h
+   REAL , DIMENSION( ims:ime , jms:jme ) , INTENT(IN   ) :: muu, muv,   &
+                                                            msfuy, msfvx, &
+							    msft, mut
+   REAL :: decfac
+  
+!----------------------------------------------------------------
+! kranke - Accumulated total and separated tendencies
+
+
+   !$OMP PARALLEL DO   &
+   !$OMP PRIVATE ( ij )
+   DO ij = 1,num_tiles
+     
+     ! Define useful indices
+     jts = j_start(ij)
+     jte = j_end(ij)
+     its = i_start(ij)
+     ite = i_end(ij)
+     kts = kps
+     kte = kpe
+     ktf = MIN( kte, kde-1 ) ! unstaggered tile k-index final
+     itf = MIN( ite, ide-1 ) ! unstaggered tile i-index final
+     jtf = MIN( jte, jde-1 ) ! unstaggered tile j-index final 
+     ! WRITE(6,*) "inside diagnostic code, muu=", muu(5,5), 'u_1=', u_1(5,1,5)
+     ! WRITE(6,*) "inside diagnostic code, calculation of final time step"  
+     ! Now reset accumulation to zero if it is the right time in the model integration
+     IF (mod(curr_secs2, history_interval*60.) == 0.) THEN
+
+       ! u-tendencies      
+       DO j=jts,jtf     ! unstaggered
+         DO k=kts,ktf   ! unstaggered
+           DO i=its,ite ! staggered
+             aru_tend(i,k,j)       = 0.
+             aru_tend_adv(i,k,j)   = 0.
+             aru_tend_pgf(i,k,j)   = 0.
+             aru_tend_cor(i,k,j)   = 0.
+             aru_tend_curv(i,k,j)  = 0.
+             aru_tend_hdiff(i,k,j) = 0.
+             aru_tend_phys(i,k,j)  = 0.
+             aru_tend_damp(i,k,j)  = 0.
+             aru_tend_vdiff(i,k,j) = 0.
+             aru_tend_6diff(i,k,j) = 0.
+             aru_tend_acst(i,k,j)  = 0.
+           ENDDO
+         ENDDO
+       ENDDO
+      
+       ! v-tendencies
+       DO j=jts,jte     ! staggered
+         DO k=kts,ktf   ! unstaggered
+           DO i=its,itf ! unstaggered
+             arv_tend(i,k,j)       = 0.
+             arv_tend_adv(i,k,j)   = 0.
+             arv_tend_pgf(i,k,j)   = 0.
+             arv_tend_cor(i,k,j)   = 0.
+             arv_tend_curv(i,k,j)  = 0.
+             arv_tend_hdiff(i,k,j) = 0.
+             arv_tend_phys(i,k,j)  = 0.
+             arv_tend_damp(i,k,j)  = 0.
+             arv_tend_vdiff(i,k,j) = 0.
+             arv_tend_6diff(i,k,j) = 0.
+             arv_tend_acst(i,k,j)  = 0.
+           ENDDO
+         ENDDO
+       ENDDO
+
+       ! theta- and q-tendencies
+       DO j=jts,jtf     ! unstaggered
+         DO k=kts,ktf   ! unstaggered
+           DO i=its,itf ! unstaggered
+             arq_tend_adv(i,k,j)  = 0.
+             at_tend_acst(i,k,j)  = 0.
+             at_tend_r(i,k,j)     = 0.
+             at_tend_adv(i,k,j)   = 0.
+             at_tend_hdiff(i,k,j) = 0.
+             at_tend_phys(i,k,j)  = 0.
+             at_tend_damp(i,k,j)  = 0.
+             at_tend_vdiff(i,k,j) = 0.
+             at_tend_6diff(i,k,j) = 0.
+           ENDDO
+         ENDDO
+       ENDDO
+
+     ENDIF
+
+     ! Now calculate tendencies
+       DO j=jts,jtf     ! unstaggered
+         DO k=kts,ktf   ! unstaggered
+           DO i=its,ite ! staggered
+             ! calculate factor to decouple tendency (mu * u --> u )
+             decfac = (c1h(k)*muu(i,j)+c2h(k))/msfuy(i,j)
+             ! u-tendencies      
+             aru_tend(i,k,j)       = aru_tend(i,k,j)       +  ru_tend(i,k,j)*dt
+             aru_tend_adv(i,k,j)   = aru_tend_adv(i,k,j)   +  ru_tend_adv(i,k,j)*dt
+             aru_tend_pgf(i,k,j)   = aru_tend_pgf(i,k,j)   +  ru_tend_pgf(i,k,j)*dt
+             aru_tend_cor(i,k,j)   = aru_tend_cor(i,k,j)   +  ru_tend_cor(i,k,j)*dt
+             aru_tend_curv(i,k,j)  = aru_tend_curv(i,k,j)  +  ru_tend_curv(i,k,j)*dt
+             aru_tend_hdiff(i,k,j) = aru_tend_hdiff(i,k,j) +  ru_tend_hdiff(i,k,j)*dt
+             aru_tend_phys(i,k,j)  = aru_tend_phys(i,k,j)  +  ru_tend_phys(i,k,j)*dt
+             aru_tend_damp(i,k,j)  = aru_tend_damp(i,k,j)  +  ru_tend_damp(i,k,j)*dt
+             aru_tend_vdiff(i,k,j) = aru_tend_vdiff(i,k,j) +  ru_tend_vdiff(i,k,j)*dt
+             aru_tend_6diff(i,k,j) = aru_tend_6diff(i,k,j) +  ru_tend_6diff(i,k,j)*dt
+             aru_tend_acst(i,k,j)  = aru_tend_acst(i,k,j)  +  ru_tend_acst(i,k,j)  ! Note: no dt because included in the advance_uv code
+           ENDDO
+         ENDDO
+       ENDDO
+
+       DO j=jts,jte     ! staggered
+         DO k=kts,ktf   ! unstaggered
+           DO i=its,itf ! unstaggered
+           ! calculate factor to decouple tendency (mu * u --> u )
+           decfac = (c1h(k)*muv(i,j)+c2h(k))/msfvx(i,j)
+           ! v-tendencies
+           arv_tend(i,k,j)       = arv_tend(i,k,j)       +  rv_tend(i,k,j)*dt
+           arv_tend_adv(i,k,j)   = arv_tend_adv(i,k,j)   +  rv_tend_adv(i,k,j)*dt
+           arv_tend_pgf(i,k,j)   = arv_tend_pgf(i,k,j)   +  rv_tend_pgf(i,k,j)*dt
+           arv_tend_cor(i,k,j)   = arv_tend_cor(i,k,j)   +  rv_tend_cor(i,k,j)*dt
+           arv_tend_curv(i,k,j)  = arv_tend_curv(i,k,j)  +  rv_tend_curv(i,k,j)*dt
+           arv_tend_hdiff(i,k,j) = arv_tend_hdiff(i,k,j) +  rv_tend_hdiff(i,k,j)*dt
+           arv_tend_phys(i,k,j)  = arv_tend_phys(i,k,j)  +  rv_tend_phys(i,k,j)*dt
+           arv_tend_damp(i,k,j)  = arv_tend_damp(i,k,j)  +  rv_tend_damp(i,k,j)*dt
+           arv_tend_vdiff(i,k,j) = arv_tend_vdiff(i,k,j) +  rv_tend_vdiff(i,k,j)*dt
+           arv_tend_6diff(i,k,j) = arv_tend_6diff(i,k,j) +  rv_tend_6diff(i,k,j)*dt
+           arv_tend_acst(i,k,j)  = arv_tend_acst(i,k,j)  +  rv_tend_acst(i,k,j)      ! Note: no dt because included in the advance_uv code
+         ENDDO
+       ENDDO
+     ENDDO
+
+       ! theta- and q-tendencies
+       DO j=jts,jtf     ! unstaggered
+         DO k=kts,ktf   ! unstaggered
+           DO i=its,itf ! unstaggered
+	     ! Decoupling factor
+             decfac = c1h(k)*mut(i,j)+c2h(k)
+	     ! Moisture related stuff
+             arq_tend_adv(i,k,j)  = arq_tend_adv(i,k,j)  + RQVFTEN(i,k,j)*dt
+	     ! theta related stuff
+             at_tend_r(i,k,j)     = at_tend_r(i,k,j)     +  t_tend_r(i,k,j)*dt
+             at_tend_adv(i,k,j)   = at_tend_adv(i,k,j)   +  t_tend_adv(i,k,j)*dt
+             at_tend_hdiff(i,k,j) = at_tend_hdiff(i,k,j) +  t_tend_hdiff(i,k,j)*dt
+             at_tend_phys(i,k,j)  = at_tend_phys(i,k,j)  +  t_tend_phys(i,k,j)*dt
+             at_tend_damp(i,k,j)  = at_tend_damp(i,k,j)  +  t_tend_damp(i,k,j)*dt
+             at_tend_vdiff(i,k,j) = at_tend_vdiff(i,k,j) +  t_tend_vdiff(i,k,j)*dt
+             at_tend_6diff(i,k,j) = at_tend_6diff(i,k,j) +  t_tend_6diff(i,k,j)*dt
+             at_tend_acst(i,k,j)  = at_tend_acst(i,k,j)  +  t_tend_acst(i,k,j)       ! Note: no dt because included in the advance_t code
+           ENDDO
+         ENDDO
+       ENDDO
+
+   ENDDO
+   !$OMP END PARALLEL DO
+   !----------------------------------------------------------------
+   END SUBROUTINE diagnose_accumulated_tendencies                                                      
 
 END MODULE module_diag_misc
+
 #endif

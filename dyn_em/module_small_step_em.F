@@ -15,6 +15,9 @@ CONTAINS
 
 SUBROUTINE small_step_prep( u_1, u_2, v_1, v_2, w_1, w_2, &
                             t_1, t_2, ph_1, ph_2,         &
+                            ru_tend_acst, rv_tend_acst,   & !kranke
+                            ru_tend_r, rv_tend_r,         & !kranke
+			    t_tend_acst,                  & !kranke
                             mub, mu_1, mu_2,              &
                             muu, muus, muv, muvs,         &
                             mut, muts, mudf,              &
@@ -47,7 +50,13 @@ SUBROUTINE small_step_prep( u_1, u_2, v_1, v_2, w_1, w_2, &
                                                               v_1,   &
                                                               w_1,   &
                                                               t_1,   &
-                                                              ph_1
+                                                              ph_1,  &
+                                                              ru_tend_acst, &
+                                                              ru_tend_r,    &
+                                                              rv_tend_acst, &
+                                                              rv_tend_r,    &
+		                                              t_tend_acst					      
+
 
   REAL, DIMENSION(ims:ime, kms:kme, jms:jme),INTENT(  OUT) :: u_save,   &
                                                               v_save,   &
@@ -235,6 +244,10 @@ SUBROUTINE small_step_prep( u_1, u_2, v_1, v_2, w_1, w_2, &
     ENDDO
     ENDDO
 
+
+!    WRITE(6,*) "---Right before calculation of u_2 in small_step_prep"
+!    WRITE(6,*) "muus=", muus(5,5), "muu=", muu(5,5), "u_1", u_1(5,5,5), u_2(5,5,5)
+!    WRITE(6,*) "muus multiplies u_1; muu multiplies u_2"
     DO j=j_start, j_end
     DO k=k_start, k_end
     DO i=i_start, i_endu
@@ -287,6 +300,43 @@ SUBROUTINE small_step_prep( u_1, u_2, v_1, v_2, w_1, w_2, &
       ENDDO
       ENDDO
 
+!    kranke -- Init acoustic and R tendencies
+
+    IF ((rk_step == 3) ) THEN
+      
+      ! u variables
+      DO j=j_start, j_end
+      DO k=k_start, k_end
+      DO i=i_start, i_endu
+        ru_tend_acst(i,k,j) = 0.0
+!        ru_tend_r(i,k,j)    = 0.0
+      ENDDO
+      ENDDO
+      ENDDO
+
+      ! v variables
+      DO j=j_start, j_endv
+      DO k=k_start, k_end
+      DO i=i_start, i_end
+        rv_tend_acst(i,k,j) = 0.0
+!        rv_tend_r(i,k,j)    = 0.0
+      ENDDO
+      ENDDO
+      ENDDO
+
+      ! theta variables
+      DO j=j_start, j_end
+      DO k=k_start, k_end
+      DO i=i_start, i_end
+        t_tend_acst(i,k,j) = 0.0
+      ENDDO
+      ENDDO
+      ENDDO
+
+
+    END IF
+    
+
 END SUBROUTINE small_step_prep
 
 !-------------------------------------------------------------------------
@@ -295,6 +345,7 @@ END SUBROUTINE small_step_prep
 SUBROUTINE small_step_finish( u_2, u_1, v_2, v_1, w_2, w_1,    &
                               t_2, t_1, ph_2, ph_1, ww, ww1,   &
                               mu_2, mu_1,                      &
+                              ru_tend, ru_tend_acst,           &
                               mut, muts, muu, muus, muv, muvs, &
                               c1h, c2h, c1f, c2f,              &
                               c3h, c4h, c3f, c4f,              &
@@ -326,6 +377,8 @@ SUBROUTINE small_step_finish( u_2, u_1, v_2, v_1, w_2, w_1,    &
                                                                  w_1, &
                                                                  t_1, &
                                                                  ww1, &
+								 ru_tend_acst, &
+								 ru_tend,      &
                                                                  ph_1
 
   REAL,   DIMENSION(ims:ime, kms:kme, jms:jme), INTENT(INOUT) :: u_2, &
@@ -366,6 +419,7 @@ SUBROUTINE small_step_finish( u_2, u_1, v_2, v_1, w_2, w_1,    &
 !
 !</DESCRIPTION>
 
+
   i_start = its
   i_end   = min(ite,ide-1)
   j_start = jts
@@ -385,6 +439,9 @@ SUBROUTINE small_step_finish( u_2, u_1, v_2, v_1, w_2, w_1,    &
   ENDDO
   ENDDO
 
+!  WRITE(6,*) "--- Right before calculation of u in small_step_finish"
+!  WRITE(6,*) "muus=", muus(5,5), "muu=", muu(5,5), "mu_1=", mu_1(5,5) 
+!  WRITE(6,*) "muu is at numerator; muus at denominator"
   DO j = j_start, j_end
   DO k = kds, kde-1
   DO i = i_start, i_endu
@@ -393,7 +450,7 @@ SUBROUTINE small_step_finish( u_2, u_1, v_2, v_1, w_2, w_1,    &
   ENDDO
   ENDDO
   ENDDO
-
+  
   DO j = j_start, j_end
   DO k = kds, kde
   DO i = i_start, i_end
@@ -430,6 +487,15 @@ SUBROUTINE small_step_finish( u_2, u_1, v_2, v_1, w_2, w_1,    &
     mu_2(i,j) = mu_2(i,j) + mu_save(i,j)
   ENDDO
   ENDDO
+
+  ! kranke add -- calculation to verify formulas
+!  IF ( ( rk_step == 3 ) ) THEN
+!    WRITE(6,*) "INSIDE small_step_finish, performing verification calculation"
+!    WRITE(6,*) "--- All relevant terms follow here:"
+!    WRITE(6,*) "--- u0=", u_1(5,5,5), 'mu0=', mu_2(5,5), "mu1=", muus(5,5), "dts=", dts, "ru_tend=", ru_tend(5,5,5), "ru_tend_acst=", ru_tend_acst(5,5,5)
+!    WRITE(6,*) "--- Calculation result is", (21347.3047*u_1(5,5,5) + 6*dts*ru_tend(5,5,5) + dts*ru_tend_acst(5,5,5))/muus(5,5)
+!  ENDIF
+
 
 END SUBROUTINE small_step_finish
 
@@ -654,6 +720,8 @@ END SUBROUTINE calc_coef_w
 SUBROUTINE advance_uv ( u, ru_tend, v, rv_tend,        &
                         p, pb,                         &
                         ph, php, alt, al, mu,          &
+                        ru_tend_acst, rv_tend_acst,    & ! kranke
+                        ru_tend_r, rv_tend_r,          & ! kranke
                         muu, cqu, muv, cqv, mudf,      &
                         c1h, c2h, c1f, c2f,            &
                         c3h, c4h, c3f, c4f,            &
@@ -678,8 +746,13 @@ SUBROUTINE advance_uv ( u, ru_tend, v, rv_tend,        &
       REAL, DIMENSION( ims:ime , kms:kme, jms:jme ),  &
             INTENT(INOUT) ::                          &
                                                   u,  &
-                                                  v
-      REAL, DIMENSION( ims:ime , kms:kme, jms:jme ), &
+                                                  v,  &
+                                                  ru_tend_r,    &
+                                                  ru_tend_acst, &
+                                                  rv_tend_r,    &
+                                                  rv_tend_acst
+
+      REAL, DIMENSION( ims:ime , kms:kme, jms:jme ),  &
             INTENT(IN   ) ::                          &
                                              ru_tend, &
                                              rv_tend, &
@@ -803,6 +876,7 @@ SUBROUTINE advance_uv ( u, ru_tend, v, rv_tend,        &
    DO k = k_start, k_end
    DO i = i_start_u_tend, i_end_u_tend
      u(i,k,j) = u(i,k,j) + dts*ru_tend(i,k,j)
+!     ru_tend_r(i,k,j) = ru_tend_r(i,k,j) + dts*ru_tend(i,k,j)
    ENDDO
    ENDDO
    DO i = i_start_up, i_end_up
@@ -866,14 +940,23 @@ SUBROUTINE advance_uv ( u, ru_tend, v, rv_tend,        &
    DO k = k_start, k_end
      DO i = i_start_up, i_end_up
        u(i,k,j)=u(i,k,j)-dts*cqu(i,k,j)*dpxy(i,k)+(c1h(k)*mudf_xy(i))
+       ru_tend_acst(i,k,j)=-dts*cqu(i,k,j)*dpxy(i,k)+(c1h(k)*mudf_xy(i)) + ru_tend_acst(i,k,j)
      ENDDO
    ENDDO
-   ENDDO u_outer_j_loop
+!   IF ( j .eq. 5 ) THEN
+!     WRITE(6,*) '--- Inside acoustic loop: ACOUSTIC part of change is',-dts*cqu(5,5,j)*dpxy(5,5)+(c1h(5)*mudf_xy(5))
+!     WRITE(6,*) 'ru_tend_acst is', ru_tend_acst(5,5,j)
+!     WRITE(6,*) 'dts is', dts
+!   ENDIF
+  ENDDO u_outer_j_loop
+ !  WRITE(6,*) '--- Inside acoustic loop: RU_TEND part of change is',  dts*ru_tend(5,5,5)
+ !  WRITE(6,*) 'ru_tend is', ru_tend(5,5,j)
 ! now v
   v_outer_j_loop: DO j = j_start_v_tend, j_end_v_tend
    DO k = k_start, k_end
    DO i = i_start, i_end
      v(i,k,j) = v(i,k,j) + dts*rv_tend(i,k,j)
+     rv_tend_r(i,k,j) = rv_tend_r(i,k,j) + dts*rv_tend(i,k,j)
    ENDDO
    ENDDO
    DO i = i_start, i_end
@@ -940,6 +1023,7 @@ SUBROUTINE advance_uv ( u, ru_tend, v, rv_tend,        &
      DO k = k_start, k_end
        DO i = i_start, i_end
          v(i,k,j)=v(i,k,j)-dts*cqv(i,k,j)*dpxy(i,k)+(c1h(k)*mudf_xy(i))
+         rv_tend_acst(i,k,j) = rv_tend_acst(i,k,j) - dts*cqv(i,k,j)*dpxy(i,k)+(c1h(k)*mudf_xy(i))
        ENDDO
      ENDDO
    END IF
@@ -971,7 +1055,7 @@ SUBROUTINE advance_mu_t( ww, ww_1, u, u_1, v, v_1,            &
                          c1h, c2h, c1f, c2f,                  &
                          c3h, c4h, c3f, c4f,                  &
                          uam, vam, wwam, t, t_1,              &
-                         t_ave, ft, mu_tend, mu_relax_tend,   &
+                         t_ave, ft, mu_tend, mu_relax_tend, t_tend_r, &
                          rdx, rdy, dts, epssm,                &
                          dnw, fnm, fnp, rdnw,                 &
                          msfux, msfuy, msfvx, msfvx_inv,      &
@@ -979,7 +1063,9 @@ SUBROUTINE advance_mu_t( ww, ww_1, u, u_1, v, v_1,            &
                          step, config_flags,                  &
                          ids, ide, jds, jde, kds, kde,        &
                          ims, ime, jms, jme, kms, kme,        &
-                         its, ite, jts, jte, kts, kte        )
+                         its, ite, jts, jte, kts, kte,        &
+	                 t_tend_acst                          )
+
   IMPLICIT NONE  ! religion first
 ! stuff coming in
   TYPE(grid_config_rec_type), INTENT(IN   ) :: config_flags
@@ -995,15 +1081,17 @@ SUBROUTINE advance_mu_t( ww, ww_1, u, u_1, v, v_1,            &
                                               v_1, &
                                               t_1, &
                                               ft
-  REAL, DIMENSION( ims:ime , kms:kme, jms:jme ),      &
-            INTENT(INOUT) ::                          &
-                                              ww,     &
-                                              ww_1,   &
-                                              t,      &
-                                              t_ave,  &
-                                              uam,    &
-                                              vam,    &
-                                              wwam
+  REAL, DIMENSION( ims:ime , kms:kme, jms:jme ),        &
+            INTENT(INOUT) ::                            &
+                                              ww,       &
+                                              ww_1,     &
+                                              t,        &
+                                              t_ave,    &
+                                              uam,      &
+                                              vam,      &
+                                              wwam,     &
+                                              t_tend_r, &
+					      t_tend_acst
                                               
   REAL, DIMENSION( ims:ime , jms:jme ),    INTENT(IN   ) :: muu,  &
                                                             muv,  &
@@ -1035,7 +1123,7 @@ SUBROUTINE advance_mu_t( ww, ww_1, u, u_1, v, v_1,            &
   REAL, DIMENSION (its:ite) :: dmdt
   INTEGER :: i, j, k, kk, i_start, i_end, j_start, j_end, k_start, k_end
   INTEGER :: i_endu, j_endv
-  REAL    :: acc
+  REAL    :: acc, t_old
 !<DESCRIPTION>
 !
 !  advance_mu_t advances the explicit perturbation theta equation and the mass
@@ -1139,6 +1227,7 @@ SUBROUTINE advance_mu_t( ww, ww_1, u, u_1, v, v_1,            &
      DO k=1,k_end
      DO i=i_start, i_end
        t_ave(i,k,j) = t(i,k,j)
+       t_tend_r(i,k,j) = ft(i,k,j)
        t   (i,k,j) = t(i,k,j) + msfty(i,j)*dts*ft(i,k,j)
      END DO
      END DO
@@ -1159,6 +1248,7 @@ SUBROUTINE advance_mu_t( ww, ww_1, u, u_1, v, v_1,            &
      DO k=1,k_end
      DO i=i_start, i_end
        ! multiplication by msfty uncouples result for Theta
+       t_old    = t(i,k,j)
        t(i,k,j) = t(i,k,j) - dts*msfty(i,j)*(              &
                           ! multiplication by mx needed for RHS terms 1 & 2
                           msftx(i,j)*(                     &
@@ -1169,6 +1259,7 @@ SUBROUTINE advance_mu_t( ww, ww_1, u, u_1, v, v_1,            &
               ( u(i+1,k,j)*(t_1(i+1,k,j)+t_1(i  ,k,j))     &
                -u(i  ,k,j)*(t_1(i  ,k,j)+t_1(i-1,k,j)) ) ) &
              + rdnw(k)*( wdtn(i,k+1)-wdtn(i,k) ) )       
+     t_tend_acst(i,k,j)=t_tend_acst(i,k,j) + ( t(i,k,j)-t_old ) ! kranke
      ENDDO
      ENDDO
    ENDDO
