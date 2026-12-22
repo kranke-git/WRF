@@ -185,7 +185,7 @@ CONTAINS
                          A_E_BEP,B_U_BEP,B_V_BEP,                & !Optional multi-layer urban
                          B_T_BEP,B_Q_BEP,B_E_BEP,DLG_BEP,        & !Optional multi-layer urban
                          DL_U_BEP,SF_BEP,VL_BEP,                 & !Optional multi-layer urban
-                         TML,T0ML,HML,H0ML,HUML,HVML,TMOML,      & !Optional oml
+                         TML,T0ML,HML,H0ML,HUML,HVML,TMOML,SLAB_DELTA_T,      & !Optional oml
                          lakedepth2d,  savedtke12d,  snowdp2d,   h2osno2d,       & !lake
                          snl2d,        t_grnd2d,     t_lake3d,   lake_icefrac3d, & !lake
                          z_lake3d,     dz_lake3d,    t_soisno3d, h2osoi_ice3d,   & !lake
@@ -638,7 +638,7 @@ CONTAINS
 
 ! ocean mixed layer
    REAL,     DIMENSION( ims:ime , jms:jme ) , OPTIONAL, INTENT(INOUT) ::    &
-             TML,T0ML,HML,H0ML,HUML,HVML,TMOML
+             TML,T0ML,HML,H0ML,HUML,HVML,TMOML,SLAB_DELTA_T
 ! fractional seaice
    REAL,     DIMENSION( ims:ime , jms:jme ) , OPTIONAL, INTENT(INOUT) ::    &
              TSK_SAVE
@@ -1631,7 +1631,7 @@ CHARACTER(LEN=8) :: name
                 its, ite, jts, jte, kts, kte,                   &
                 ACHFX,ACLHF,ACGRDFLX,                           &
                 oml_hml0, sf_ocean_physics,                     & !Optional oml
-                TML,T0ML,HML,H0ML,HUML,HVML,TMOML,              & !Optional oml
+                TML,T0ML,HML,H0ML,HUML,HVML,TMOML,SLAB_DELTA_T,              & !Optional oml
                 is_CAMMGMP_used                                 &
                ,TSK_SAVE                                        & !Optional fractional seaice
 ! CLM vraiables 
@@ -2700,7 +2700,7 @@ CHARACTER(LEN=8) :: name
                 its, ite, jts, jte, kts, kte,                   &
                 ACHFX,ACLHF,ACGRDFLX,                           &
                 oml_hml0, sf_ocean_physics,                     & !Optional oml
-                TML,T0ML,HML,H0ML,HUML,HVML,TMOML,              &
+                TML,T0ML,HML,H0ML,HUML,HVML,TMOML,SLAB_DELTA_T,              &
                 is_CAMMGMP_used                                 &
                ,TSK_SAVE                                        & !Optional fractional seaice
 ! CLM vraiables 
@@ -3178,7 +3178,7 @@ CHARACTER(LEN=8) :: name
                                         ACHFX,ACLHF,ACGRDFLX
 ! Optional OML variables
    REAL,  DIMENSION( ims:ime , jms:jme ) , OPTIONAL, INTENT(INOUT) ::    &
-                                        TML,T0ML,HML,H0ML,HUML,HVML,TMOML
+                                        TML,T0ML,HML,H0ML,HUML,HVML,TMOML,SLAB_DELTA_T
    INTEGER,  OPTIONAL,  INTENT(IN) :: sf_ocean_physics
    REAL,  OPTIONAL,  INTENT(IN) :: oml_hml0
    REAL,  DIMENSION( ims:ime , jms:jme ) , OPTIONAL, INTENT(INOUT) ::    &
@@ -3852,6 +3852,16 @@ CALL lsm_mosaic_init(IVGTYP,config_flags%ISWATER,config_flags%ISURBAN,config_fla
 
 #if ( EM_CORE == 1 )
    IF(PRESENT(SF_OCEAN_PHYSICS))THEN
+     IF (sf_ocean_physics == FIXEDSLABSCHEME .AND. start_of_simulation) THEN
+        DO j = jts, MIN(jte,jde-1)
+           DO i = its, MIN(ite,ide-1)
+              slab_delta_t(i,j) = 0.
+              t0ml(i,j) = tsk(i,j)
+              tml(i,j) = tsk(i,j)
+              hml(i,j) = MERGE(oml_hml0, 0., xland(i,j) > 1.5)
+           END DO
+        END DO
+     END IF
      IF ( ( sf_ocean_physics .EQ. OMLSCHEME   ) .OR. &
           ( sf_ocean_physics .EQ. PWP3DSCHEME ) ) THEN
         CALL omlinit(oml_hml0, tsk,                           &

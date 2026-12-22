@@ -2968,6 +2968,12 @@
 !-----------------------------------------------------------------------
       DO i = 1, model_config_rec % max_dom
         IF ( .NOT. model_config_rec % grid_allowed(i) ) CYCLE
+         IF (model_config_rec%sf_ocean_physics == FIXEDSLABSCHEME .AND. &
+             (model_config_rec%oml_hml0 <= 0. .OR. model_config_rec%sst_update /= 0 .OR. &
+              model_config_rec%sst_skin /= 0)) THEN
+            CALL wrf_debug(0, 'Fixed-depth slab requires positive oml_hml0, sst_update=0 and sst_skin=0')
+            count_fatal_error = count_fatal_error + 1
+         END IF
          IF (model_config_rec%fixed_solar_coszen(i) /= -1.) THEN
             IF (model_config_rec%fixed_solar_coszen(i) < 0. .OR. model_config_rec%fixed_solar_coszen(i) > 1. .OR. &
                 model_config_rec%fixed_solar_beam(i) <= 0.) THEN

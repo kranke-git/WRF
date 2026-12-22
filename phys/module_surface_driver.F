@@ -265,7 +265,7 @@ CONTAINS
      &          ,uratx,vratx,tratx                                    &
              !  Optional ocean model
      &          ,sf_ocean_physics,oml_hml0,oml_gamma                  &
-     &          ,tml,t0ml,hml,h0ml,huml,hvml,f,tmoml                  &
+     &          ,tml,t0ml,hml,h0ml,huml,hvml,f,tmoml,slab_delta_t                  &
      &          ,oml_relaxation_time                                  &
      &          ,ustm,ck,cka,cd,cda,isftcflx,iz0tlnd                  &
      &         ,isurban, mminlu                                       &
@@ -367,7 +367,7 @@ CONTAINS
                                        ,CTSMSCHEME                &
                                        ,SSIBSCHEME                & !ssib
                                        ,MYNNSFCSCHEME             &
-                                       ,OMLSCHEME                 &
+                                       ,OMLSCHEME, FIXEDSLABSCHEME &
                                        ,PWP3DSCHEME               &
                                        ,DRIP                      &
                                        ,CHANNEL                   
@@ -1073,7 +1073,7 @@ CONTAINS
    REAL, OPTIONAL, DIMENSION( ims:ime, kms:kme, jms:jme ), INTENT(INOUT) ::dl_u_bep  !Length scale
 
 !  arguments for Ocean Mixed Layer Model
-   REAL, DIMENSION( ims:ime , jms:jme ), OPTIONAL, INTENT(INOUT )::   TML, T0ML, HML, H0ML, HUML, HVML
+   REAL, DIMENSION( ims:ime , jms:jme ), OPTIONAL, INTENT(INOUT )::   TML, T0ML, HML, H0ML, HUML, HVML, SLAB_DELTA_T
    REAL, DIMENSION( ims:ime , jms:jme ), OPTIONAL, INTENT(IN    )::   F, TMOML
    REAL, DIMENSION( ims:ime , jms:jme ), OPTIONAL, INTENT(OUT   )::   CK, CKA, CD, CDA
    REAL, DIMENSION( ims:ime , jms:jme ), OPTIONAL, INTENT(INOUT )::   USTM
@@ -4483,6 +4483,25 @@ CONTAINS
  430 CONTINUE
 
 #if ( EM_CORE==1)
+   IF (sf_ocean_physics == FIXEDSLABSCHEME) THEN
+     ! Accumulate the anomaly to resolve flux increments smaller than one SST ulp.
+     ! GSW already includes the surface albedo; HFX and LH are positive upward.
+     !$OMP PARALLEL DO PRIVATE(ij,j,i)
+     DO ij = 1,num_tiles
+       DO j = j_start(ij),MIN(j_end(ij),jde-1)
+         DO i = i_start(ij),MIN(i_end(ij),ide-1)
+           IF (xland(i,j) > 1.5 .AND. xice(i,j) < xice_threshold) THEN
+             slab_delta_t(i,j) = slab_delta_t(i,j) + dtbl / (1000.*4200.*oml_hml0) * &
+                 (gsw(i,j) + emiss(i,j)*(glw(i,j) - stbolt*tml(i,j)**4) - hfx(i,j) - lh(i,j))
+             tml(i,j) = t0ml(i,j) + slab_delta_t(i,j)
+             tsk(i,j) = tml(i,j)
+             sst(i,j) = tml(i,j)
+           END IF
+         END DO
+       END DO
+     END DO
+     !$OMP END PARALLEL DO
+   END IF
    IF (sf_ocean_physics .EQ. OMLSCHEME .or. sf_ocean_physics .EQ. PWP3DSCHEME) THEN
 ! simple ocean mixed layer model based Pollard, Rhines and Thompson (1973)
      CALL wrf_debug( 100, 'Call OCEANML' )
